@@ -1,10 +1,26 @@
 /* ============================================================================
-   FLATLEY HOLIDAY MOVIE THEATER â€” 5-PHOTO FILMSTRIP BOOTH (PHASE 2)
-   100% Local Browser Processing â€¢ Live Camera + Native Upload Fallback
+   FLATLEY HOLIDAY MOVIE THEATER -- 5-PHOTO FILMSTRIP BOOTH (ASCII-SAFE)
+   100% Local Browser Processing - Live Camera + Native Upload Fallback
    ============================================================================ */
 
 (function () {
   const MAX_PHOTOS = 5;
+  const PB_ICONS = {
+    cinema: "\u{1F3AC}",
+    frosty: "\u26C4",
+    snow: "\u2744\uFE0F",
+    tree: "\u{1F384}",
+    camera: "\u{1F4F8}",
+    camBtn: "\u{1F4F7}",
+    film: "\u{1F39E}\uFE0F",
+    flip: "\u{1F504}",
+    trash: "\u{1F5D1}\uFE0F",
+    phone: "\u{1F4F1}",
+    download: "\u2B07\uFE0F",
+    share: "\u{1F4E4}",
+    sparkle: "\u2728",
+  };
+
   const THEMES = {
     cinema: {
       name: "35mm Classic",
@@ -13,7 +29,7 @@
       sprocket: "#f4f1ea",
       text: "#f5c542",
       subtext: "#d6d1c7",
-      decor: "ðŸŽ¬",
+      decor: PB_ICONS.cinema,
     },
     frosty: {
       name: "Frosty Snow",
@@ -22,7 +38,7 @@
       sprocket: "#e6f5ff",
       text: "#ffffff",
       subtext: "#a8dcff",
-      decor: "â„ï¸",
+      decor: PB_ICONS.snow,
     },
     holiday: {
       name: "Holiday Gold",
@@ -31,14 +47,14 @@
       sprocket: "#ffe8a3",
       text: "#ffe58f",
       subtext: "#ffd6d9",
-      decor: "ðŸŽ„",
+      decor: PB_ICONS.tree,
     },
   };
 
   let stream = null;
-  let facingMode = "user"; // Front selfie camera by default
+  let facingMode = "user";
   let selectedTheme = "cinema";
-  let capturedPhotos = []; // Array of Image elements
+  let capturedPhotos = [];
   let isCapturing = false;
   let stripDataUrl = null;
   let stripBlob = null;
@@ -50,18 +66,16 @@
 
     root.className = "pb-container";
     root.innerHTML = `
-      <!-- Theme Picker -->
       <div class="pb-theme-bar">
-        <button class="pb-theme-btn active" data-theme="cinema">ðŸŽ¬ 35mm Classic</button>
-        <button class="pb-theme-btn" data-theme="frosty">â›„ Frosty Snow</button>
-        <button class="pb-theme-btn" data-theme="holiday">ðŸŽ„ Holiday Gold</button>
+        <button class="pb-theme-btn active" data-theme="cinema">${PB_ICONS.cinema} 35mm Classic</button>
+        <button class="pb-theme-btn" data-theme="frosty">${PB_ICONS.frosty} Frosty Snow</button>
+        <button class="pb-theme-btn" data-theme="holiday">${PB_ICONS.tree} Holiday Gold</button>
       </div>
 
-      <!-- Camera Viewport -->
       <div class="pb-stage">
         <video id="pb-video" class="mirrored hidden" autoplay playsinline muted></video>
         <div id="pb-camera-off" class="pb-camera-off">
-          <div style="font-size:2.4rem;margin-bottom:6px;">ðŸ“¸ðŸŽžï¸</div>
+          <div style="font-size:2.4rem;margin-bottom:6px;">${PB_ICONS.camera}${PB_ICONS.film}</div>
           <strong>Ready for your 5-Shot Holiday Roll?</strong>
           <p style="margin-top:4px;font-size:0.8rem;">
             Tap <em>Start Live Camera</em> for an automatic 5-photo countdown,
@@ -75,7 +89,6 @@
         <div id="pb-flash" class="pb-flash"></div>
       </div>
 
-      <!-- 5-Shot Progress Strip -->
       <div id="pb-slots" class="pb-slots">
         <div class="pb-slot">1</div>
         <div class="pb-slot">2</div>
@@ -84,35 +97,32 @@
         <div class="pb-slot">5</div>
       </div>
 
-      <!-- Controls -->
       <div class="pb-actions">
-        <button id="pb-start-cam-btn" class="btn-gold-lg full-span">ðŸ“· Start Live Camera</button>
-        <button id="pb-shoot-btn" class="btn-gold-lg full-span hidden">ðŸŽ¬ Take 5-Photo Roll (Auto)</button>
-        <button id="pb-flip-btn" class="btn-secondary hidden">ðŸ”„ Flip Camera</button>
-        <button id="pb-reset-btn" class="btn-secondary hidden">ðŸ—‘ï¸ Retake Roll</button>
+        <button id="pb-start-cam-btn" class="btn-gold-lg full-span">${PB_ICONS.camBtn} Start Live Camera</button>
+        <button id="pb-shoot-btn" class="btn-gold-lg full-span hidden">${PB_ICONS.cinema} Take 5-Photo Roll (Auto)</button>
+        <button id="pb-flip-btn" class="btn-secondary hidden">${PB_ICONS.flip} Flip Camera</button>
+        <button id="pb-reset-btn" class="btn-secondary hidden">${PB_ICONS.trash} Retake Roll</button>
         <label class="btn-accent full-span" style="text-align:center;cursor:pointer;">
-          ðŸ“± Snap / Upload from Phone (<span id="pb-upload-count">0</span>/5)
+          ${PB_ICONS.phone} Snap / Upload from Phone (<span id="pb-upload-count">0</span>/5)
           <input id="pb-file-input" type="file" accept="image/*" capture="user" multiple hidden />
         </label>
       </div>
 
-      <!-- Generated 35mm Filmstrip Output -->
       <div id="pb-result-card" class="pb-result-card hidden">
-        <h3 style="color:var(--gold);">ðŸŽžï¸ Your Flatley Holiday Photo Roll!</h3>
+        <h3 style="color:var(--gold);">${PB_ICONS.film} Your Flatley Holiday Photo Roll!</h3>
         <img id="pb-strip-preview" alt="Flatley Holiday Movie Theater 5-Photo Filmstrip" />
         <div class="pb-actions" style="width:100%;">
-          <button id="pb-download-btn" class="btn-gold-lg">â¬‡ï¸ Download PNG</button>
-          <button id="pb-share-btn" class="btn-accent">ðŸ“¤ Share to Family</button>
+          <button id="pb-download-btn" class="btn-gold-lg">${PB_ICONS.download} Download PNG</button>
+          <button id="pb-share-btn" class="btn-accent">${PB_ICONS.share} Share to Family</button>
         </div>
         <p style="font-size:0.74rem;color:var(--text-muted);">
-          100% private â€” photos are generated directly on your device.
+          100% private -- photos are generated directly on your device.
         </p>
       </div>
     `;
 
     bindEvents();
 
-    // Auto-open Photo Booth if URL ends with #photobooth (great for a dedicated tablet kiosk!)
     if (window.location.hash === "#photobooth") {
       const enterBtn = document.getElementById("enter-theater-btn");
       if (enterBtn) enterBtn.click();
@@ -122,7 +132,6 @@
   }
 
   function bindEvents() {
-    // Theme selection
     document.querySelectorAll(".pb-theme-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".pb-theme-btn").forEach((b) => b.classList.remove("active"));
@@ -141,7 +150,6 @@
     document.getElementById("pb-download-btn").addEventListener("click", downloadStrip);
     document.getElementById("pb-share-btn").addEventListener("click", shareStrip);
 
-    // Stop camera cleanly when switching away from Photo Booth tab
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.dataset.tab !== "photobooth") stopCamera();
@@ -151,7 +159,7 @@
 
   async function startCamera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("Live camera isn't available in this browser. Use the 'Snap / Upload from Phone' button below!");
+      alert("Live camera isn't available in this browser. Use 'Snap / Upload from Phone' below!");
       return;
     }
 
@@ -211,7 +219,7 @@
 
     const shootBtn = document.getElementById("pb-shoot-btn");
     shootBtn.disabled = true;
-    shootBtn.textContent = "ðŸ“¸ Strike a Pose...";
+    shootBtn.textContent = `${PB_ICONS.camera} Strike a Pose...`;
 
     const cdOverlay = document.getElementById("pb-countdown");
     const cdNum = document.getElementById("pb-count-num");
@@ -225,7 +233,7 @@
         if (window.FlatleyArcade) window.FlatleyArcade.sound.tone(520, 0.08, "sine", 0.1);
         await sleep(750);
       }
-      cdNum.textContent = "âœ¨";
+      cdNum.textContent = PB_ICONS.sparkle;
       triggerFlash();
       const img = await captureVideoFrame();
       capturedPhotos.push(img);
@@ -235,7 +243,7 @@
 
     cdOverlay.classList.add("hidden");
     shootBtn.disabled = false;
-    shootBtn.textContent = "ðŸŽ¬ Take New 5-Photo Roll";
+    shootBtn.textContent = `${PB_ICONS.cinema} Take New 5-Photo Roll`;
     isCapturing = false;
 
     buildFilmstrip();
@@ -251,7 +259,6 @@
       tempCanvas.height = targetH;
       const ctx = tempCanvas.getContext("2d");
 
-      // Center-crop video to 4:3 without distortion
       const vw = video.videoWidth || 800;
       const vh = video.videoHeight || 600;
       const targetRatio = targetW / targetH;
@@ -337,11 +344,9 @@
     canvas.height = stripH;
     const ctx = canvas.getContext("2d");
 
-    // 1. Background
     ctx.fillStyle = t.bg;
     ctx.fillRect(0, 0, stripW, stripH);
 
-    // 2. Classic 35mm Sprocket Holes down left & right edges
     ctx.fillStyle = t.sprocket;
     const holeW = 28;
     const holeH = 38;
@@ -350,7 +355,6 @@
       roundRect(ctx, stripW - 24 - holeW, y, holeW, holeH, 6);
     }
 
-    // 3. Header Branding
     ctx.textAlign = "center";
     ctx.fillStyle = t.text;
     ctx.font = "900 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -358,18 +362,15 @@
 
     ctx.fillStyle = t.subtext;
     ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText("CNATRA HQ  â€¢  N7 TRAINING DEPARTMENT", stripW / 2, 104);
+    ctx.fillText("CNATRA HQ  \u2022  N7 TRAINING DEPARTMENT", stripW / 2, 104);
 
-    // 4. Draw All 5 Photos (Center-cropped to 4:3)
     const xOffset = (stripW - photoW) / 2;
     capturedPhotos.slice(0, MAX_PHOTOS).forEach((img, idx) => {
       const yOffset = headerH + idx * (photoH + gap);
 
-      // Frame border
       ctx.fillStyle = t.border;
       ctx.fillRect(xOffset - 5, yOffset - 5, photoW + 10, photoH + 10);
 
-      // Cover-crop math
       const ir = img.width / img.height;
       const tr = photoW / photoH;
       let sx = 0, sy = 0, sw = img.width, sh = img.height;
@@ -383,7 +384,6 @@
 
       ctx.drawImage(img, sx, sy, sw, sh, xOffset, yOffset, photoW, photoH);
 
-      // Subtle frame number stamp
       ctx.fillStyle = "rgba(0,0,0,0.55)";
       ctx.fillRect(xOffset + photoW - 44, yOffset + photoH - 28, 38, 22);
       ctx.fillStyle = "#ffffff";
@@ -392,12 +392,11 @@
       ctx.fillText(`0${idx + 1}A`, xOffset + photoW - 25, yOffset + photoH - 13);
     });
 
-    // 5. Footer Branding
     const footerY = stripH - 58;
     ctx.textAlign = "center";
     ctx.fillStyle = t.text;
     ctx.font = "800 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText("GOING TO THE MOVIES â€” CHRISTMAS STYLE", stripW / 2, footerY);
+    ctx.fillText("GOING TO THE MOVIES \u2014 CHRISTMAS STYLE", stripW / 2, footerY);
 
     ctx.fillStyle = t.subtext;
     ctx.font = "600 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -405,9 +404,8 @@
       month: "long",
       year: "numeric",
     });
-    ctx.fillText(`â„ï¸ ${dateLabel.toUpperCase()} â„ï¸`, stripW / 2, footerY + 28);
+    ctx.fillText(`${PB_ICONS.snow} ${dateLabel.toUpperCase()} ${PB_ICONS.snow}`, stripW / 2, footerY + 28);
 
-    // Output to preview
     stripDataUrl = canvas.toDataURL("image/png");
     canvas.toBlob((b) => (stripBlob = b), "image/png");
 
@@ -445,7 +443,7 @@
       try {
         await navigator.share({
           title: "Flatley Holiday Movie Theater Photo Roll",
-          text: "Greetings from the CNATRA HQ N7 Holiday Movie Theater! ðŸŽ¬ðŸŽ„",
+          text: `Greetings from the CNATRA HQ N7 Holiday Movie Theater! ${PB_ICONS.cinema}${PB_ICONS.tree}`,
           files: [file],
         });
       } catch (_) {}
