@@ -81,6 +81,9 @@
             Tap <em>Start Live Camera</em> for an automatic 5-photo countdown,
             or use <em>Snap / Upload Photos</em> directly from your phone.
           </p>
+          <p style="margin-top:6px;font-size:0.74rem;color:var(--gold-soft);">
+            Tip: If prompted to pick a lens, choose the first Front Camera and tap Allow (no need to check "Remember").
+          </p>
         </div>
         <div id="pb-countdown" class="pb-countdown hidden">
           <small id="pb-shot-label">SHOT 1 OF 5</small>
@@ -165,10 +168,18 @@
 
     stopCamera();
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
-        audio: false,
-      });
+      // Request exact front/back lens first so Flip Camera doesn't stay stuck
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { exact: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false,
+        });
+      } catch (_) {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false,
+        });
+      }
 
       const video = document.getElementById("pb-video");
       video.srcObject = stream;
