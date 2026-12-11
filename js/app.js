@@ -1,0 +1,721 @@
+/* ============================================================================
+   FLATLEY HOLIDAY MOVIE THEATER -- CORE ENGINE (PHASE 5 POLISH)
+   CNATRA HQ - N7 Training Department
+   100% ASCII-safe Unicode escapes so emojis never corrupt on Windows editors.
+   ============================================================================ */
+
+const STORAGE_KEY = "flatley_holiday_theater_v1";
+
+// ASCII-safe Emoji Map (immune to ANSI / UTF-8 encoding issues)
+const ICONS = {
+  frosty: "\u26C4",
+  diehard: "\u{1F3E2}",
+  rudolph: "\u{1F98C}",
+  tree: "\u{1F384}",
+  bulb: "\u{1F4A1}",
+  shield: "\u{1F6E1}\uFE0F",
+  train: "\u{1F682}",
+  house: "\u{1F3E0}",
+  elf: "\u{1F9DD}",
+  bell: "\u{1F514}",
+  syrup: "\u{1F35D}",
+  hat: "\u{1F3A9}",
+  jelly: "\u{1F353}",
+  globe: "\u{1F52E}",
+  trophy: "\u{1F3C6}",
+  ticket: "\u{1F39F}\uFE0F",
+  joystick: "\u{1F579}\uFE0F",
+  play: "\u25B6",
+  sparkle: "\u2728",
+  check: "\u2713",
+  reset: "\u{1F504}",
+  snow: "\u2744",
+  bullet: "\u2022",
+  soundOn: "\u{1F50A}",
+  soundOff: "\u{1F507}",
+};
+
+// 1. STATE MANAGEMENT (Saved in localStorage)
+const AppState = {
+  tickets: 100,
+  claimedPosters: [],
+  ownedPrizes: [],
+  highScores: { skeeball: 0, claw: 0, homealone: 0, diehard: 0 },
+  griswoldClaimed: false,
+  soundEnabled: true,
+
+  load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved) {
+        Object.assign(this, saved);
+        this.highScores = Object.assign(
+          { skeeball: 0, claw: 0, homealone: 0, diehard: 0 },
+          saved.highScores || {}
+        );
+      }
+    } catch (_) {}
+  },
+  save() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          tickets: this.tickets,
+          claimedPosters: this.claimedPosters,
+          ownedPrizes: this.ownedPrizes,
+          highScores: this.highScores,
+          griswoldClaimed: this.griswoldClaimed,
+          soundEnabled: this.soundEnabled,
+        })
+      );
+    } catch (_) {}
+  },
+  addTickets(amount) {
+    this.tickets += amount;
+    this.save();
+    updateTicketHUD();
+  },
+  spendTickets(amount) {
+    if (this.tickets < amount) return false;
+    this.tickets -= amount;
+    this.save();
+    updateTicketHUD();
+    return true;
+  },
+  recordScore(gameId, score) {
+    if (score > (this.highScores[gameId] || 0)) {
+      this.highScores[gameId] = score;
+      this.save();
+      renderArcade();
+      return true;
+    }
+    return false;
+  },
+  resetAll() {
+    this.tickets = 100;
+    this.claimedPosters = [];
+    this.ownedPrizes = [];
+    this.highScores = { skeeball: 0, claw: 0, homealone: 0, diehard: 0 };
+    this.griswoldClaimed = false;
+    this.save();
+    updateTicketHUD();
+    renderPosters();
+    renderArcade();
+    renderPrizes();
+  },
+};
+
+// 2. WEB AUDIO SYNTHESIZER (Zero External MP3s)
+const SoundFX = {
+  ctx: null,
+  unlock() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  },
+  tone(freq, duration = 0.14, type = "sine", vol = 0.12, delay = 0) {
+    if (!AppState.soundEnabled) return;
+    this.unlock();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  },
+  click() {
+    this.tone(520, 0.06, "triangle", 0.08);
+  },
+  ticket() {
+    this.tone(660, 0.1, "triangle", 0.12, 0);
+    this.tone(880, 0.16, "triangle", 0.12, 0.08);
+  },
+  bell() {
+    this.tone(1318, 0.45, "sine", 0.14, 0);
+    this.tone(1975, 0.5, "sine", 0.08, 0.04);
+  },
+  fanfare() {
+    this.tone(523, 0.12, "triangle", 0.12, 0);
+    this.tone(659, 0.12, "triangle", 0.12, 0.1);
+    this.tone(784, 0.12, "triangle", 0.12, 0.2);
+    this.tone(1046, 0.3, "triangle", 0.14, 0.3);
+  },
+  griswold() {
+    this.tone(110, 0.35, "sawtooth", 0.1, 0);
+    this.tone(440, 0.2, "triangle", 0.1, 0.15);
+    this.tone(880, 0.3, "sine", 0.12, 0.25);
+  },
+};
+
+// 3. ALL 10 MOVIES & NAMED THEATERS
+const MOVIES = [
+  {
+    id: "frosty",
+    title: "Frosty the Snowman",
+    theater: "N7 Leadership Office (2nd Floor)",
+    featured: true,
+    icon: ICONS.frosty,
+    gradient: "linear-gradient(145deg, #1b4b72, #0d2238)",
+    quote: "\"Happy Birthday! There must have been some magic in that old silk hat they found.\"",
+  },
+  {
+    id: "diehard",
+    title: "Die Hard",
+    theater: "RADM McCoy Theater",
+    namedTheater: true,
+    gameId: "diehard",
+    icon: ICONS.diehard,
+    gradient: "linear-gradient(145deg, #4b1a1a, #1a0b0e)",
+    quote: "\"Now I have a holiday spirit. Ho-Ho-Ho.\"",
+  },
+  {
+    id: "rudolph",
+    title: "Rudolph the Red-Nosed Reindeer",
+    theater: "Dr. Sheppard Theater",
+    namedTheater: true,
+    gameId: "claw",
+    icon: ICONS.rudolph,
+    gradient: "linear-gradient(145deg, #7d1924, #2a0a10)",
+    quote: "\"Rudolph, with your nose so bright, won't you guide my sleigh tonight?\"",
+  },
+  {
+    id: "charliebrown",
+    title: "A Charlie Brown Christmas",
+    theater: "CDR Atherton Theater",
+    namedTheater: true,
+    icon: ICONS.tree,
+    gradient: "linear-gradient(145deg, #1b5234, #0c2618)",
+    quote: "\"It's not what's under the Christmas tree that matters, it's who's around it.\"",
+  },
+  {
+    id: "vacation",
+    title: "National Lampoon's Christmas Vacation",
+    theater: "Carambas Theater",
+    namedTheater: true,
+    icon: ICONS.bulb,
+    gradient: "linear-gradient(145deg, #7a4b12, #2b1806)",
+    quote: "\"The little lights aren't twinkling, Clark.\"",
+  },
+  {
+    id: "redone",
+    title: "Red One",
+    theater: "CAPT Flores Theater",
+    namedTheater: true,
+    icon: ICONS.shield,
+    gradient: "linear-gradient(145deg, #69141d, #192236)",
+    quote: "\"Code Name: Red One. North Pole mission is officially a go!\"",
+  },
+  {
+    id: "polarexpress",
+    title: "The Polar Express",
+    theater: "Flatley Holiday Feature",
+    gameId: "skeeball",
+    icon: ICONS.train,
+    gradient: "linear-gradient(145deg, #1a2d5a, #0a1024)",
+    quote: "\"Seeing is believing, but sometimes the most real things in the world are the things we can't see.\"",
+  },
+  {
+    id: "homealone",
+    title: "Home Alone",
+    theater: "Flatley Holiday Feature",
+    gameId: "homealone",
+    icon: ICONS.house,
+    gradient: "linear-gradient(145deg, #6e2318, #240c0a)",
+    quote: "\"Merry Christmas, ya filthy animal!\"",
+  },
+  {
+    id: "elf",
+    title: "Elf",
+    theater: "Flatley Holiday Feature",
+    icon: ICONS.elf,
+    gradient: "linear-gradient(145deg, #1e6b3a, #7a5c14)",
+    quote: "\"The best way to spread Christmas cheer is singing loud for all to hear!\"",
+  },
+  {
+    id: "wonderfullife",
+    title: "It's a Wonderful Life",
+    theater: "Flatley Holiday Feature",
+    icon: ICONS.bell,
+    gradient: "linear-gradient(145deg, #3c3a4d, #181721)",
+    quote: "\"Every time a bell rings, an angel gets his wings.\"",
+  },
+];
+
+// Auto-detect real poster images in ./assets/ across common extensions
+const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "JPG", "PNG"];
+const verifiedPhotos = new Map();
+
+function probeMovieImage(movie, extIndex = 0) {
+  if (extIndex >= IMAGE_EXTENSIONS.length) return;
+  const candidateUrl = `./assets/${movie.id}.${IMAGE_EXTENSIONS[extIndex]}`;
+  const img = new Image();
+  img.onload = () => {
+    verifiedPhotos.set(movie.id, candidateUrl);
+    renderPosters();
+  };
+  img.onerror = () => {
+    probeMovieImage(movie, extIndex + 1);
+  };
+  img.src = candidateUrl;
+}
+
+function preloadRealPhotos() {
+  MOVIES.forEach((m) => probeMovieImage(m, 0));
+}
+
+// 4. ARCADE CABINETS
+const ARCADE_GAMES = [
+  {
+    id: "skeeball",
+    movie: "The Polar Express",
+    title: `${ICONS.train} Golden Ticket Skee-Ball`,
+    desc: "Choose Left/Right stance and swipe up the tracks over the bump to punch Golden Tickets.",
+  },
+  {
+    id: "claw",
+    movie: `Dr. Sheppard Theater ${ICONS.bullet} Rudolph`,
+    title: `${ICONS.rudolph} 3D Misfit Toys Claw`,
+    desc: "Steer in 3D depth, clear top toys, and uncover buried rare prizes & Mystery Gifts.",
+  },
+  {
+    id: "homealone",
+    movie: "Home Alone",
+    title: `${ICONS.house} McCallister House Defense`,
+    desc: "Tap Harry & Marv popping up in windows and swing paint cans -- don't tap Kevin!",
+  },
+  {
+    id: "diehard",
+    movie: `RADM McCoy Theater ${ICONS.bullet} Die Hard`,
+    title: `${ICONS.diehard} Nakatomi Tower Stacker`,
+    desc: "Time your taps to stack 20 floors to the Rooftop Helipad for the Mega Bonus.",
+  },
+];
+
+// 5. CONCESSION PRIZE COUNTER ITEMS
+const PRIZES = [
+  { id: "bell", name: "Clarence's Silver Bell", movie: "It's a Wonderful Life", icon: ICONS.bell, cost: 100, action: "bell" },
+  { id: "syrup", name: "Buddy's 4 Food Groups", movie: "Elf", icon: ICONS.syrup, cost: 150 },
+  { id: "tree", name: "Little Sapling Tree", movie: "A Charlie Brown Christmas", icon: ICONS.tree, cost: 150 },
+  { id: "hat", name: "Magic Silk Hat", movie: "Frosty the Snowman", icon: ICONS.hat, cost: 200, action: "snow" },
+  { id: "jelly", name: "Jelly of the Month Club", movie: "Christmas Vacation", icon: ICONS.jelly, cost: 250 },
+  { id: "globe", name: "Tactical Snowglobe", movie: "Red One", icon: ICONS.globe, cost: 300 },
+];
+
+// 6. SHARED GAME MANAGER (With Live High-Score Tracking)
+window.FlatleyArcade = {
+  registry: {},
+  activeGame: null,
+  activeGameId: null,
+  currentScore: 0,
+  register(id, gameObj) {
+    this.registry[id] = gameObj;
+  },
+  addTickets(amount) {
+    AppState.addTickets(amount);
+  },
+  sound: SoundFX,
+  launch(id) {
+    const meta = ARCADE_GAMES.find((g) => g.id === id);
+    const overlay = document.getElementById("game-overlay");
+    const placeholder = document.getElementById("game-placeholder-msg");
+    const titleEl = document.getElementById("active-game-title");
+    const scoreEl = document.getElementById("active-game-score");
+    const controlsEl = document.getElementById("game-controls-bar");
+
+    titleEl.textContent = meta ? meta.title : "Arcade Game";
+    scoreEl.textContent = "Score: 0";
+    controlsEl.innerHTML = "";
+    overlay.classList.remove("hidden");
+
+    this.activeGameId = id;
+    this.currentScore = 0;
+
+    const game = this.registry[id];
+    if (game) {
+      placeholder.classList.add("hidden");
+      this.activeGame = game;
+      const canvas = document.getElementById("arcade-canvas");
+      game.init(canvas, {
+        controlsEl,
+        setScore: (s) => {
+          this.currentScore = s;
+          scoreEl.textContent = `Score: ${s}`;
+        },
+        awardTickets: (t) => {
+          const isNewBest = AppState.recordScore(id, this.currentScore);
+          AppState.addTickets(t);
+          if (isNewBest) {
+            SoundFX.fanfare();
+            showToast(`${ICONS.trophy} NEW BEST (${this.currentScore})! +${t} ${ICONS.ticket}`);
+          } else {
+            showToast(`${ICONS.ticket} Won +${t} Golden Tickets!`);
+          }
+        },
+        sound: SoundFX,
+      });
+    } else {
+      placeholder.classList.remove("hidden");
+      placeholder.innerHTML = `
+        <div style="font-size:2.4rem">${ICONS.joystick}</div>
+        <h3>${meta ? meta.title : "Cabinet"}</h3>
+        <p style="color:#c9b5b8;max-width:280px;font-size:0.9rem;">
+          Cabinet script not loaded yet -- verify the file exists in <code>js/games/</code>.
+        </p>
+      `;
+    }
+  },
+  stop() {
+    if (this.activeGame && typeof this.activeGame.destroy === "function") {
+      this.activeGame.destroy();
+    }
+    this.activeGame = null;
+    this.activeGameId = null;
+    document.getElementById("game-overlay").classList.add("hidden");
+  },
+};
+
+// 7. UI RENDERERS
+function updateTicketHUD() {
+  document.getElementById("ticket-count").textContent = AppState.tickets;
+}
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.remove("hidden");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => toast.classList.add("hidden"), 2600);
+}
+
+function renderDirectory() {
+  const container = document.getElementById("theater-directory");
+  const named = MOVIES.filter((m) => m.namedTheater);
+  container.innerHTML = named
+    .map(
+      (m) => `
+      <div class="theater-row" data-movie-id="${m.id}">
+        <div>
+          <div class="theater-name">${m.theater}</div>
+          <div class="theater-movie">${m.icon} ${m.title}</div>
+        </div>
+        <span class="now-pill">${m.gameId ? `${ICONS.joystick} PLAY` : "NOW SHOWING"}</span>
+      </div>
+    `
+    )
+    .join("");
+
+  container.querySelectorAll(".theater-row").forEach((el) => {
+    el.addEventListener("click", () => openPosterModal(el.dataset.movieId));
+  });
+}
+
+function renderPosters() {
+  const container = document.getElementById("poster-gallery");
+  container.innerHTML = MOVIES.map((m) => {
+    const claimed = AppState.claimedPosters.includes(m.id);
+    const photoUrl = verifiedPhotos.get(m.id);
+
+    const artMarkup = photoUrl
+      ? `
+        <div class="poster-art">
+          <img class="poster-photo" src="${photoUrl}" alt="${m.title}" />
+          <div class="poster-title">${m.title}</div>
+        </div>
+      `
+      : `
+        <div class="poster-art" style="background: ${m.gradient};">
+          <div class="poster-icon">${m.icon}</div>
+          <div class="poster-title">${m.title}</div>
+        </div>
+      `;
+
+    return `
+      <div class="poster-card ${photoUrl ? "has-photo" : ""}" data-movie-id="${m.id}">
+        ${artMarkup}
+        <div class="poster-footer">
+          <span>${m.gameId ? `${ICONS.joystick} Game` : m.namedTheater ? "Named" : m.featured ? "2nd Floor" : "Feature"}</span>
+          <span class="${claimed ? "poster-badge-claimed" : ""}">
+            ${claimed ? `${ICONS.check} Claimed` : `+50 ${ICONS.ticket}`}
+          </span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".poster-card").forEach((el) => {
+    el.addEventListener("click", () => openPosterModal(el.dataset.movieId));
+  });
+}
+
+function openPosterModal(movieId) {
+  const movie = MOVIES.find((m) => m.id === movieId);
+  if (!movie) return;
+  SoundFX.click();
+
+  const modal = document.getElementById("poster-modal");
+  const art = document.getElementById("modal-poster-art");
+  const photoUrl = verifiedPhotos.get(movie.id);
+
+  if (photoUrl) {
+    art.classList.add("has-photo");
+    art.style.background = "";
+    art.innerHTML = `<img src="${photoUrl}" alt="${movie.title}" />`;
+  } else {
+    art.classList.remove("has-photo");
+    art.style.background = movie.gradient;
+    art.textContent = movie.icon;
+  }
+
+  document.getElementById("modal-theater-name").textContent = movie.theater;
+  document.getElementById("modal-movie-title").textContent = movie.title;
+  document.getElementById("modal-movie-quote").textContent = movie.quote;
+
+  const claimBtn = document.getElementById("claim-poster-bonus");
+  const alreadyClaimed = AppState.claimedPosters.includes(movie.id);
+  claimBtn.textContent = alreadyClaimed
+    ? `${ICONS.check} +50 Tickets Already Claimed`
+    : `${ICONS.ticket} Claim +50 Poster Bonus`;
+  claimBtn.disabled = alreadyClaimed;
+  claimBtn.style.opacity = alreadyClaimed ? "0.6" : "1";
+
+  claimBtn.onclick = () => {
+    if (!AppState.claimedPosters.includes(movie.id)) {
+      AppState.claimedPosters.push(movie.id);
+      AppState.addTickets(50);
+      SoundFX.ticket();
+      renderPosters();
+      showToast(`${ICONS.ticket} +50 Tickets from ${movie.title}!`);
+      modal.classList.add("hidden");
+    }
+  };
+
+  let playShortcut = document.getElementById("modal-play-game-btn");
+  if (!playShortcut) {
+    playShortcut = document.createElement("button");
+    playShortcut.id = "modal-play-game-btn";
+    playShortcut.className = "btn-accent";
+    playShortcut.style.marginTop = "8px";
+    playShortcut.style.width = "100%";
+    playShortcut.style.padding = "12px";
+    claimBtn.parentNode.appendChild(playShortcut);
+  }
+
+  if (movie.gameId) {
+    playShortcut.classList.remove("hidden");
+    playShortcut.textContent = `${ICONS.joystick} Play ${movie.title} Arcade Cabinet`;
+    playShortcut.onclick = () => {
+      modal.classList.add("hidden");
+      switchTab("arcade");
+      window.FlatleyArcade.launch(movie.gameId);
+    };
+  } else {
+    playShortcut.classList.add("hidden");
+  }
+
+  modal.classList.remove("hidden");
+}
+
+function renderArcade() {
+  const container = document.getElementById("arcade-grid");
+  container.innerHTML = ARCADE_GAMES.map((g) => {
+    const best = AppState.highScores[g.id] || 0;
+    return `
+      <div class="cabinet-card">
+        <div class="cabinet-header-row">
+          <span class="cabinet-movie-tag">${g.movie}</span>
+          <span class="best-score-badge">${ICONS.trophy} Best: ${best}</span>
+        </div>
+        <h4>${g.title}</h4>
+        <p>${g.desc}</p>
+        <button class="btn-gold-lg" data-game-id="${g.id}">${ICONS.play} Play Cabinet</button>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll("button[data-game-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SoundFX.click();
+      window.FlatleyArcade.launch(btn.dataset.gameId);
+    });
+  });
+}
+
+function renderPrizes() {
+  const container = document.getElementById("prize-grid");
+  container.innerHTML = PRIZES.map((p) => {
+    const owned = AppState.ownedPrizes.includes(p.id);
+    return `
+      <div class="prize-card ${owned ? "owned" : ""}">
+        <div class="prize-icon">${p.icon}</div>
+        <div class="prize-name">${p.name}</div>
+        <div class="prize-movie">${p.movie}</div>
+        <button class="${owned ? "btn-secondary" : "btn-accent"}" data-prize-id="${p.id}">
+          ${owned ? `${ICONS.sparkle} Owned (Tap!)` : `${ICONS.ticket} ${p.cost} Tickets`}
+        </button>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll("button[data-prize-id]").forEach((btn) => {
+    btn.addEventListener("click", () => handlePrizeClick(btn.dataset.prizeId));
+  });
+
+  const tabConcessions = document.getElementById("tab-concessions");
+  if (tabConcessions && !document.getElementById("kiosk-reset-wrap")) {
+    const wrap = document.createElement("div");
+    wrap.id = "kiosk-reset-wrap";
+    wrap.className = "kiosk-reset-wrap";
+    wrap.innerHTML = `
+      <button id="kiosk-reset-btn" class="btn-ghost-sm">
+        ${ICONS.reset} Reset Tickets & High Scores (Next Guest)
+      </button>
+    `;
+    tabConcessions.appendChild(wrap);
+    document.getElementById("kiosk-reset-btn").addEventListener("click", () => {
+      if (confirm("Reset tickets, claimed posters, prizes, and high scores on this device?")) {
+        AppState.resetAll();
+        SoundFX.click();
+        showToast(`${ICONS.reset} Ready for the next guest!`);
+      }
+    });
+  }
+}
+
+function handlePrizeClick(prizeId) {
+  const prize = PRIZES.find((p) => p.id === prizeId);
+  if (!prize) return;
+
+  if (AppState.ownedPrizes.includes(prize.id)) {
+    if (prize.action === "bell") {
+      SoundFX.bell();
+      showToast(`${ICONS.bell} An angel just got its wings!`);
+    } else if (prize.action === "snow") {
+      SoundFX.ticket();
+      spawnSnowBurst();
+      showToast(`${ICONS.hat} Frosty's Magic Hat summoned snow!`);
+    } else {
+      SoundFX.click();
+      showToast(`${ICONS.sparkle} Enjoying your ${prize.name}!`);
+    }
+    return;
+  }
+
+  if (AppState.spendTickets(prize.cost)) {
+    AppState.ownedPrizes.push(prize.id);
+    AppState.save();
+    SoundFX.fanfare();
+    renderPrizes();
+    showToast(`${ICONS.trophy} Unlocked ${prize.name}!`);
+  } else {
+    SoundFX.click();
+    showToast(`Need ${prize.cost - AppState.tickets} more ${ICONS.ticket}!`);
+  }
+}
+
+// 8. SNOWFALL & GRISWOLD EASTER EGG
+function initSnow(count = 24) {
+  const layer = document.getElementById("snow-layer");
+  layer.innerHTML = "";
+  for (let i = 0; i < count; i++) {
+    const flake = document.createElement("div");
+    flake.className = "snowflake";
+    flake.textContent = i % 3 === 0 ? ICONS.snow : ICONS.bullet;
+    flake.style.left = Math.random() * 100 + "vw";
+    flake.style.fontSize = 10 + Math.random() * 12 + "px";
+    flake.style.animationDuration = 6 + Math.random() * 8 + "s";
+    flake.style.animationDelay = Math.random() * 6 + "s";
+    layer.appendChild(flake);
+  }
+}
+
+function spawnSnowBurst() {
+  initSnow(55);
+  setTimeout(() => initSnow(24), 5000);
+}
+
+function triggerGriswoldLights() {
+  SoundFX.griswold();
+  const flash = document.getElementById("griswold-flash");
+  flash.classList.add("active");
+  setTimeout(() => flash.classList.remove("active"), 450);
+
+  if (!AppState.griswoldClaimed) {
+    AppState.griswoldClaimed = true;
+    AppState.addTickets(75);
+    showToast(`${ICONS.bulb} 25,000 Lights ON! +75 Griswold Bonus ${ICONS.ticket}`);
+  } else {
+    showToast(`${ICONS.bulb} Drumroll please... Lights are twinkling!`);
+  }
+}
+
+// 9. NAVIGATION & INITIALIZATION
+function switchTab(tabName) {
+  SoundFX.click();
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+  const target = document.getElementById(`tab-${tabName}`);
+  const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+  if (target) target.classList.add("active");
+  if (btn) btn.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  AppState.load();
+  updateTicketHUD();
+  initSnow();
+  renderDirectory();
+  renderPosters();
+  renderArcade();
+  renderPrizes();
+  preloadRealPhotos();
+
+  const soundBtn = document.getElementById("sound-toggle");
+  soundBtn.textContent = AppState.soundEnabled ? ICONS.soundOn : ICONS.soundOff;
+  soundBtn.addEventListener("click", () => {
+    AppState.soundEnabled = !AppState.soundEnabled;
+    AppState.save();
+    soundBtn.textContent = AppState.soundEnabled ? ICONS.soundOn : ICONS.soundOff;
+    if (AppState.soundEnabled) SoundFX.click();
+  });
+
+  document.getElementById("enter-theater-btn").addEventListener("click", () => {
+    SoundFX.unlock();
+    SoundFX.bell();
+    document.getElementById("welcome-screen").classList.add("hidden");
+    document.getElementById("app-shell").classList.remove("hidden");
+  });
+
+  document.getElementById("frosty-snow-btn").addEventListener("click", () => {
+    SoundFX.bell();
+    spawnSnowBurst();
+    showToast(`${ICONS.frosty} Frosty says Happy Birthday! Snow flurry active!`);
+  });
+  document.getElementById("griswold-switch-btn").addEventListener("click", triggerGriswoldLights);
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("close-poster-modal").addEventListener("click", () => {
+    document.getElementById("poster-modal").classList.add("hidden");
+  });
+  document.getElementById("poster-modal").addEventListener("click", (e) => {
+    if (e.target.id === "poster-modal") e.target.classList.add("hidden");
+  });
+  document.getElementById("exit-game-btn").addEventListener("click", () => {
+    SoundFX.click();
+    window.FlatleyArcade.stop();
+  });
+});
