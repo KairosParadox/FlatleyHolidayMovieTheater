@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flatley Holiday Movie Theater | CNATRA HQ N7</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Snowfall & Griswold Flash Overlays -->
+  <div id="snow-layer" aria-hidden="true"></div>
+  <div id="griswold-flash" aria-hidden="true"></div>
+
+  <!-- WELCOME SCREEN (Unlocks Mobile Audio) -->
+  <section id="welcome-screen" class="welcome-overlay">
+    <div class="marquee-box">
+      <div class="marquee-bulbs"></div>
+      <p class="dept-badge">CNATRA HQ • N7 TRAINING DEPARTMENT</p>
+      <h1>Welcome to<br /><span>Flatley Holiday Movie Theater</span></h1>
+      <p class="welcome-subtitle">
+        Going to the Movies — Christmas Style! Gather your coworkers, friends, and family
+        for holiday classics, arcade fun, photo strips, and festive treats.
+      </p>
+      <div class="welcome-feature-tag">
+        ⛄ Main Attraction: <strong>Frosty the Snowman</strong> (N7 Leadership • 2nd Floor)
+      </div>
+      <button id="enter-theater-btn" class="btn-gold-lg">
+        🎟️ Enter the Theater Lobby
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Cinema Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-title">🎬 FLATLEY HOLIDAY THEATER</span>
+        <span class="brand-sub">CNATRA HQ • N7 Training Dept</span>
+      </div>
+      <div class="hud-controls">
+        <div class="ticket-pill" title="Golden Tickets">
+          🎟️ <span id="ticket-count">0</span>
+        </div>
+        <button id="sound-toggle" class="icon-btn" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+
+      <!-- TAB 1: LOBBY & SHOWTIMES -->
+      <section id="tab-lobby" class="tab-panel active">
+        <!-- Main Attraction Spotlight -->
+        <div class="spotlight-card">
+          <div class="spotlight-badge">⭐ MAIN ATTRACTION • N7 LEADERSHIP OFFICE (2ND FLOOR)</div>
+          <h2>⛄ Frosty the Snowman</h2>
+          <p>
+            Stop by the 2nd Floor Leadership Office to enjoy our featured holiday classic!
+          </p>
+          <div class="spotlight-actions">
+            <button id="frosty-snow-btn" class="btn-secondary">❄️ Trigger Snow Flurry</button>
+            <button id="griswold-switch-btn" class="btn-accent">💡 Griswold Light Switch</button>
+          </div>
+        </div>
+
+        <!-- Named Theaters Directory -->
+        <div class="section-header">
+          <h3>🎞️ Now Showing — Theater Directory</h3>
+          <span class="section-hint">CNATRA N7 Showtimes</span>
+        </div>
+        <div id="theater-directory" class="directory-grid"></div>
+
+        <!-- All 10 Movie Posters -->
+        <div class="section-header">
+          <h3>🌟 Holiday Poster Gallery</h3>
+          <span class="section-hint">Tap posters for quotes &amp; +50 🎟️</span>
+        </div>
+        <div id="poster-gallery" class="poster-grid"></div>
+      </section>
+
+      <!-- TAB 2: ARCADE FLOOR -->
+      <section id="tab-arcade" class="tab-panel">
+        <div class="section-header">
+          <h3>🕹️ Flatley Holiday Arcade</h3>
+          <span class="section-hint">Win tickets for the Prize Counter</span>
+        </div>
+        <div id="arcade-grid" class="arcade-grid"></div>
+      </section>
+
+      <!-- TAB 3: PHOTO BOOTH (Ready for Phase 2) -->
+      <section id="tab-photobooth" class="tab-panel">
+        <div class="section-header">
+          <h3>📸 5-Photo Cinema Filmstrip Booth</h3>
+          <span class="section-hint">Save &amp; share with family</span>
+        </div>
+        <div id="photobooth-root" class="card-panel center-panel">
+          <div class="big-emoji">🎞️📸</div>
+          <h3>Flatley 5-Shot Photo Roll</h3>
+          <p>
+            Snap 5 holiday photos in a row and automatically generate a classic 35mm
+            <strong>Flatley Holiday Movie Theater</strong> filmstrip to download or share.
+          </p>
+          <span class="status-pill">Ready for Phase 2 (js/photobooth.js)</span>
+        </div>
+      </section>
+
+      <!-- TAB 4: CONCESSIONS & PRIZES -->
+      <section id="tab-concessions" class="tab-panel">
+        <div class="concession-banner">
+          <div class="concession-stripes"></div>
+          <div class="concession-body">
+            <h3>🍿 Real-World Concession Stand Open!</h3>
+            <p>
+              Don't forget to visit our physical <strong>N7 Concession Stand</strong> for real
+              movie snacks, popcorn, and holiday drinks — then spend your arcade tickets below!
+            </p>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h3>🏆 Digital Prize Counter</h3>
+          <span class="section-hint">Tap unlocked prizes to interact</span>
+        </div>
+        <div id="prize-grid" class="prize-grid"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-btn active" data-tab="lobby">
+        <span class="nav-icon">🏛️</span>
+        <span>Lobby</span>
+      </button>
+      <button class="nav-btn" data-tab="arcade">
+        <span class="nav-icon">🕹️</span>
+        <span>Arcade</span>
+      </button>
+      <button class="nav-btn" data-tab="photobooth">
+        <span class="nav-icon">📸</span>
+        <span>Photo Booth</span>
+      </button>
+      <button class="nav-btn" data-tab="concessions">
+        <span class="nav-icon">🍿</span>
+        <span>Prizes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- POSTER DETAIL MODAL -->
+  <div id="poster-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="close-poster-modal" class="modal-close" aria-label="Close">✕</button>
+      <div id="modal-poster-art" class="modal-poster-art"></div>
+      <p id="modal-theater-name" class="modal-theater-tag"></p>
+      <h3 id="modal-movie-title"></h3>
+      <blockquote id="modal-movie-quote"></blockquote>
+      <button id="claim-poster-bonus" class="btn-gold-lg"></button>
+    </div>
+  </div>
+
+  <!-- SHARED ARCADE CANVAS OVERLAY (Used in Phases 3 & 4) -->
+  <div id="game-overlay" class="game-overlay hidden">
+    <div class="game-top-bar">
+      <button id="exit-game-btn" class="btn-secondary">← Lobby</button>
+      <span id="active-game-title" class="game-title-label">Arcade Game</span>
+      <span id="active-game-score" class="ticket-pill">Score: 0</span>
+    </div>
+    <div class="canvas-stage">
+      <canvas id="arcade-canvas" width="400" height="600"></canvas>
+      <div id="game-placeholder-msg" class="game-placeholder hidden"></div>
+    </div>
+    <div id="game-controls-bar" class="game-controls-bar"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./js/app.js" charset="UTF-8"></script>
+  <script src="./js/photobooth.js" charset="UTF-8"></script>
+  <script src="./js/games/skeeball.js" charset="UTF-8"></script>
+  <script src="./js/games/claw.js" charset="UTF-8"></script>
+  <script src="./js/games/homealone.js" charset="UTF-8"></script>
+  <script src="./js/games/diehard.js" charset="UTF-8"></script>
+</body>
+</html>
