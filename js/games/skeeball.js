@@ -1,5 +1,5 @@
 /* ============================================================================
-   FLATLEY HOLIDAY ARCADE — GAME 1: GOLDEN TICKET SKEE-BALL (THE POLAR EXPRESS)
+   FLATLEY HOLIDAY ARCADE â€” GAME 1: GOLDEN TICKET SKEE-BALL (THE POLAR EXPRESS)
    Polar Express Midnight Train Theme + Left/Right Handed Angled Throws
    ============================================================================ */
 
@@ -131,11 +131,11 @@
       api.controlsEl.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button id="sb-left-btn" class="${leftActive}" style="padding:10px;">🤚 Left-Handed</button>
-            <button id="sb-right-btn" class="${rightActive}" style="padding:10px;">Right-Handed ✋</button>
+            <button id="sb-left-btn" class="${leftActive}" style="padding:10px;">ðŸ¤š Left-Handed</button>
+            <button id="sb-right-btn" class="${rightActive}" style="padding:10px;">Right-Handed âœ‹</button>
           </div>
           <button id="sb-start-btn" class="btn-gold-lg" style="padding:12px;">
-            🚂 All Aboard — Start (9 Balls)
+            ðŸš‚ All Aboard â€” Start (9 Balls)
           </button>
         </div>
       `;
@@ -148,7 +148,7 @@
     if (gameState === "gameover") {
       api.controlsEl.innerHTML = `
         <button id="sb-replay-btn" class="btn-gold-lg" style="max-width:260px;">
-          🎟️ Ride Again
+          ðŸŽŸï¸ Ride Again
         </button>
       `;
       document.getElementById("sb-replay-btn").addEventListener("click", () => {
@@ -158,11 +158,11 @@
       return;
     }
 
-    const handLabel = handedness === "right" ? "✋ Right" : "🤚 Left";
+    const handLabel = handedness === "right" ? "âœ‹ Right" : "ðŸ¤š Left";
     api.controlsEl.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:360px;gap:10px;">
         <span style="font-size:0.82rem;color:#ffe58f;font-weight:700;">
-          ❄️ Balls left: ${ballsLeft}
+          â„ï¸ Balls left: ${ballsLeft}
         </span>
         <button id="sb-swap-hand" class="btn-secondary" style="padding:7px 12px;font-size:0.78rem;">
           ${handLabel} (Switch)
@@ -231,7 +231,7 @@
       popups.push({
         x: ball.x,
         y: ball.y - 10,
-        text: pts >= 100 ? `🎟️ +${label}!` : `+${label}!`,
+        text: pts >= 100 ? `ðŸŽŸï¸ +${label}!` : `+${label}!`,
         alpha: 1,
         gold: pts >= 50,
       });
@@ -548,7 +548,7 @@
     ctx.fillStyle = "rgba(168, 220, 255, 0.35)";
     ctx.font = "700 10px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("❄️ SNOWY GUTTER / BALL RETURN ❄️", W / 2, GUTTER_Y + 8);
+    ctx.fillText("â„ï¸ SNOWY GUTTER / BALL RETURN â„ï¸", W / 2, GUTTER_Y + 8);
 
     // 5. Brushed Brass "All Aboard" Launch Bump
     const bumpGrad = ctx.createLinearGradient(0, GUTTER_Y + 18, 0, BUMP_Y + 10);
@@ -559,7 +559,7 @@
     ctx.fillRect(RAIL_LEFT - 4, GUTTER_Y + 18, RAIL_RIGHT - RAIL_LEFT + 8, BUMP_Y - GUTTER_Y - 4);
     ctx.fillStyle = "#160d04";
     ctx.font = "900 9px sans-serif";
-    ctx.fillText("▲ ALL ABOARD LAUNCH BUMP ▲", W / 2, GUTTER_Y + 32);
+    ctx.fillText("â–² ALL ABOARD LAUNCH BUMP â–²", W / 2, GUTTER_Y + 32);
 
     // 6. Polar Express Locomotive Side Rails (Deep Navy + Brass Trim + Rivets)
     ctx.fillStyle = "#122447";
@@ -592,7 +592,7 @@
     ctx.fillStyle = "#f5c542";
     ctx.font = "900 13px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("🚂 THE POLAR EXPRESS • GOLDEN TICKET SKEE-BALL", W / 2, 23);
+    ctx.fillText("ðŸš‚ THE POLAR EXPRESS â€¢ GOLDEN TICKET SKEE-BALL", W / 2, 23);
 
     // 8. Outer U-Shaped Frosted Silver Wall
     ctx.save();
@@ -684,7 +684,7 @@
     ctx.font = "700 10px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
-      handedness === "right" ? "RIGHT-HAND LAUNCH ↖" : "↗ LEFT-HAND LAUNCH",
+      handedness === "right" ? "RIGHT-HAND LAUNCH â†–" : "â†— LEFT-HAND LAUNCH",
       zoneX + zoneW / 2,
       560
     );
@@ -785,14 +785,14 @@
       ctx.fillStyle = "#f5c542";
       ctx.font = "900 20px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("🚂 THE POLAR EXPRESS", W / 2, 214);
+      ctx.fillText("ðŸš‚ THE POLAR EXPRESS", W / 2, 214);
 
       ctx.fillStyle = "#a8dcff";
       ctx.font = "700 13px sans-serif";
       const stanceText =
         handedness === "right"
-          ? "Stance: Right-Handed (Angled Left ↖)"
-          : "Stance: Left-Handed (Angled Right ↗)";
+          ? "Stance: Right-Handed (Angled Left â†–)"
+          : "Stance: Left-Handed (Angled Right â†—)";
       ctx.fillText(stanceText, W / 2, 252);
 
       ctx.fillStyle = "#dbeafe";
@@ -812,7 +812,7 @@
       ctx.fillStyle = "#f5c542";
       ctx.font = "900 24px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("🎟️ BELIEVE! ALL ABOARD!", W / 2, 240);
+      ctx.fillText("ðŸŽŸï¸ BELIEVE! ALL ABOARD!", W / 2, 240);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "700 18px sans-serif";
