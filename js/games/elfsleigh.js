@@ -594,31 +594,55 @@
         ctx.fillText(t.hit ? `${IC.note}${IC.sparkle}${IC.note}` : `${IC.note} SING ${IC.note}`, t.x + t.w / 2, t.y + 19);
       } else if (t.kind === "buddy") {
         const hop = Math.abs(Math.sin(tick * 1.4)) * 6;
-        ctx.fillStyle = "rgba(245, 197, 66, 0.3)";
+        const bx = t.x + 22;
+        const by = t.y + 12 - hop;
+
+        // Solid high-contrast green & gold spotlight badge
+        ctx.fillStyle = "#14532d";
         ctx.beginPath();
-        ctx.arc(t.x + 22, t.y + 16 - hop, 20, 0, Math.PI * 2);
+        ctx.arc(bx, by, 24, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = "28px sans-serif";
+        ctx.strokeStyle = "#f5c542";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.font = "30px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(IC.elf, t.x + 22, t.y + 24 - hop);
-        ctx.fillStyle = "#165c34";
-        ctx.font = "900 9px sans-serif";
-        ctx.fillText("2x BUDDY", t.x + 22, GROUND_Y + 12);
+        ctx.textBaseline = "middle";
+        ctx.fillText(IC.elf, bx, by + 1);
+
+        // Crisp dark pill label underneath
+        ctx.fillStyle = "#081c11";
+        ctx.fillRect(bx - 30, GROUND_Y + 3, 60, 17);
+        ctx.strokeStyle = "#f5c542";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx - 30, GROUND_Y + 3, 60, 17);
+        ctx.fillStyle = "#ffe58f";
+        ctx.font = "900 11px sans-serif";
+        ctx.fillText("2x BUDDY", bx, GROUND_Y + 12);
       }
     });
 
-    // 6. Pickups
+    // 6. High-Contrast Airborne Pickups (Candy & Syrup)
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     pickups.forEach((p) => {
+      // Soft outer halo
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(245, 197, 66, 0.22)";
+      ctx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(245, 197, 66, 0.35)";
       ctx.fill();
-      ctx.strokeStyle = "#ffe58f";
-      ctx.lineWidth = 1.5;
+
+      // Solid bright cream badge so icon is 100% clear
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r + 2, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff9e6";
+      ctx.fill();
+      ctx.strokeStyle = "#e62e36";
+      ctx.lineWidth = 3;
       ctx.stroke();
-      ctx.font = "20px sans-serif";
+
+      ctx.font = "24px sans-serif";
       ctx.fillText(p.icon, p.x, p.y + 1);
     });
 
@@ -793,53 +817,54 @@
   }
 
   function drawBriefingCard() {
-    ctx.fillStyle = "rgba(8, 22, 14, 0.94)";
-    ctx.fillRect(16, 118, W - 32, 322);
+    ctx.fillStyle = "rgba(8, 22, 14, 0.96)";
+    ctx.fillRect(14, 112, W - 28, 344);
     ctx.strokeStyle = "#f5c542";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(16, 118, W - 32, 322);
+    ctx.lineWidth = 3.5;
+    ctx.strokeRect(14, 112, W - 28, 344);
 
     ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+
     ctx.fillStyle = "#f5c542";
-    ctx.font = "900 21px sans-serif";
+    ctx.font = "900 24px sans-serif";
     ctx.fillText(`${IC.elf} ELF SLEIGH RUN`, W / 2, 152);
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 13px sans-serif";
-    ctx.fillText("Hold THRUST (or Sky) to fly & tap DROP GIFT!", W / 2, 180);
+    ctx.font = "800 15px sans-serif";
+    ctx.fillText("Hold THRUST to fly  |  Tap DROP GIFT", W / 2, 190);
 
-    // Clausometer explanation box
-    ctx.fillStyle = "rgba(245, 197, 66, 0.12)";
-    ctx.fillRect(28, 198, W - 56, 142);
-    ctx.strokeStyle = "rgba(245, 197, 66, 0.5)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(28, 198, W - 56, 142);
+    // Large-print Clausometer Summary Box
+    ctx.fillStyle = "rgba(245, 197, 66, 0.16)";
+    ctx.fillRect(26, 212, W - 52, 166);
+    ctx.strokeStyle = "#f5c542";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(26, 212, W - 52, 166);
 
     ctx.fillStyle = "#ffe58f";
-    ctx.font = "900 13px sans-serif";
-    ctx.fillText("HOW THE CLAUSOMETER WORKS", W / 2, 220);
+    ctx.font = "900 16px sans-serif";
+    ctx.fillText("CLAUSOMETER (SPIRIT)", W / 2, 240);
 
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "600 12px sans-serif";
-    ctx.fillText("Christmas Spirit drains as you fly over NYC.", W / 2, 244);
-    ctx.fillText(`Refill it: drop ${IC.gift} on Crowds, Chimneys & Buddy,`, W / 2, 266);
-    ctx.fillText(`or grab floating ${IC.candy} Candy & ${IC.syrup} Maple Syrup!`, W / 2, 286);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 14px sans-serif";
+    ctx.fillText(`Drop ${IC.gift} on Crowds, Roofs & Buddy`, W / 2, 274);
+    ctx.fillText(`Grab ${IC.candy} Candy & ${IC.syrup} Syrup to refill`, W / 2, 300);
 
     ctx.fillStyle = "#6ee7b7";
-    ctx.font = "800 12px sans-serif";
-    ctx.fillText(`100% = ${IC.fire} JET ENGINE (2x Points + Shield!)`, W / 2, 310);
+    ctx.font = "900 15px sans-serif";
+    ctx.fillText(`100% = ${IC.fire} 2x JET SHIELD!`, W / 2, 334);
 
     ctx.fillStyle = "#ff8a8e";
-    ctx.font = "800 12px sans-serif";
-    ctx.fillText("0% = Sleigh stalls — keep Spirit up to save Christmas!", W / 2, 330);
+    ctx.font = "900 15px sans-serif";
+    ctx.fillText("0% = Sleigh Stalls!", W / 2, 362);
 
-    // Sleigh Integrity note
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "700 12px sans-serif";
-    ctx.fillText("Avoid trees, houses & scraping the ground!", W / 2, 372);
+	// Sleigh Integrity note  
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "800 14px sans-serif";
+    ctx.fillText("Avoid trees, roofs & the ground!", W / 2, 412);
     ctx.fillStyle = "#f5c542";
-    ctx.font = "800 12px sans-serif";
-    ctx.fillText("Survive 35 seconds to deliver Christmas!", W / 2, 404);
+    ctx.font = "900 15px sans-serif";
+    ctx.fillText("Fly 35s to Save Christmas!", W / 2, 440);
   }
 
   function drawEndCard(title, stats, encouragement, ticketsLine, isAlert) {
