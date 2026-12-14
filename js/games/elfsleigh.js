@@ -79,7 +79,7 @@
       damageGround: 34,
       goal: 18,
       nextMode: "hard",
-      ticketMult: 1.4,
+      ticketMult: 1.25,
     },
     hard: {
       id: "hard",
@@ -103,7 +103,7 @@
       damageGround: 46,
       goal: 20,
       nextMode: null,
-      ticketMult: 2.0,
+      ticketMult: 1.5,
     },
   };
 
@@ -170,6 +170,13 @@
   function getMode() {
     return MODES[selectedMode] || MODES.easy;
   }
+	
+  function calcTickets(reason) {
+    const m = getMode();
+    const base = reason === "saved" ? 20 : 10;
+    const raw = Math.max(base, Math.floor(score / 18));
+    return Math.min(180, Math.round(raw * m.ticketMult)); // Capped at 180 max per run
+  }	
 
   function isThrusting() {
     return thrustSources.btn || thrustSources.canvas || thrustSources.key;
@@ -265,9 +272,7 @@
       api.sound.tone(95, 0.34, "sawtooth", 0.11, 0.16);
     }
 
-    const baseTickets = endReason === "saved" ? 20 : 10;
-    const rawTickets = Math.max(baseTickets, Math.floor(score / 5));
-    const ticketsEarned = Math.round(rawTickets * m.ticketMult);
+    const ticketsEarned = calcTickets(endReason);
     api.awardTickets(ticketsEarned);
     renderControls();
   }
@@ -1082,8 +1087,7 @@
     if (gameState === "ready") {
       drawBriefingCard();
     } else if (gameState === "gameover") {
-      const baseTix = endReason === "saved" ? 20 : 10;
-      const tix = Math.round(Math.max(baseTix, Math.floor(score / 5)) * m.ticketMult);
+      const tix = calcTickets(endReason);
 
       if (endReason === "saved") {
         const msg = justUnlocked
@@ -1166,7 +1170,7 @@
     ctx.font = "900 15px sans-serif";
     const goalText = m.nextMode
       ? `${m.label.toUpperCase()} GOAL: ${m.goal}+ ${IC.gift} unlocks ${MODES[m.nextMode].label}!`
-      : `HARD BLIZZARD: ${m.goal}+ ${IC.gift} (2x Tix!)`;
+      : `HARD BLIZZARD: ${m.goal}+ ${IC.gift} (1.5x Tix!)`;
     ctx.fillText(goalText, W / 2, 392);
 
     ctx.fillStyle = "#e2e8f0";
