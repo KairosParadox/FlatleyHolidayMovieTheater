@@ -239,6 +239,7 @@ const MOVIES = [
     id: "elf",
     title: "Elf",
     theater: "Flatley Holiday Feature",
+    gameId: "elfsleigh",
     icon: ICONS.elf,
     gradient: "linear-gradient(145deg, #1e6b3a, #7a5c14)",
     quote: "\"The best way to spread Christmas cheer is singing loud for all to hear!\"",
@@ -386,6 +387,12 @@ const ARCADE_GAMES = [
     title: `${ICONS.shield} M.O.R.A. Naughty or Nice`,
     desc: "Run a 3-reel M.O.R.A. threat scan to discover your holiday clearance and win tickets.",
   },
+  {
+    id: "elfsleigh",
+    movie: "Elf",
+    title: `${ICONS.elf} Elf Sleigh Run`,
+    desc: "Fly Santa's sleigh over Central Park, drop gifts on chimneys & Buddy, and ignite the Clausometer jet!",
+  },	
 ];
 
 // 5. CONCESSION PRIZE COUNTER ITEMS
