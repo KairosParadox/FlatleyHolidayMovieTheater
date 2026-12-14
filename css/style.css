@@ -1531,3 +1531,30 @@ body[data-theme="griswold"] .bottom-nav {
   gap: 10px;
   margin-top: 8px;
 }
+
+/* ============================================================================
+   WELCOME SCREEN 4-BUTTON QUICK-LAUNCH GRID
+   ============================================================================ */
+.welcome-nav-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.welcome-tile-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 10px;
+  min-height: 78px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.welcome-tile-btn .tile-icon {
+  font-size: 1.65rem;
+}
