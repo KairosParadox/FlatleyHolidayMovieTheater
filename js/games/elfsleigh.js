@@ -1251,17 +1251,19 @@
         }
       };
       handlers.keyDown = (e) => {
-        if (e.code === "ArrowUp" || e.code === "KeyW") {
+        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
           e.preventDefault();
           thrustSources.key = true;
         }
-        if (e.code === "Space" || e.code === "ArrowDown") {
+        if (e.code === "ArrowDown" || e.code === "KeyS" || e.code === "Enter") {
           e.preventDefault();
           dropGift();
         }
       };
       handlers.keyUp = (e) => {
-        if (e.code === "ArrowUp" || e.code === "KeyW") thrustSources.key = false;
+        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+          thrustSources.key = false;
+        }
       };
 
       canvas.addEventListener("pointerdown", handlers.cDown);
