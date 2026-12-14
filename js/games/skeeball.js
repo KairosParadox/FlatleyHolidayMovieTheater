@@ -1,6 +1,7 @@
 /* ============================================================================
-   FLATLEY HOLIDAY ARCADE â€” GAME 1: GOLDEN TICKET SKEE-BALL (THE POLAR EXPRESS)
+   FLATLEY HOLIDAY ARCADE -- GAME 1: GOLDEN TICKET SKEE-BALL (THE POLAR EXPRESS)
    Polar Express Midnight Train Theme + Left/Right Handed Angled Throws
+   100% ASCII-Safe Unicode Escapes (Immune to Windows Encoding Issues)
    ============================================================================ */
 
 (function () {
@@ -9,6 +10,20 @@
   const W = 400;
   const H = 600;
   const TOTAL_BALLS = 9;
+
+  // ASCII-safe icon & symbol map
+  const SB = {
+    leftHand: "\u{1F91A}",
+    rightHand: "\u270B",
+    train: "\u{1F682}",
+    ticket: "\u{1F39F}\uFE0F",
+    snow: "\u2744\uFE0F",
+    upTri: "\u25B2",
+    bullet: "\u2022",
+    emDash: "\u2014",
+    arrowNW: "\u2196",
+    arrowNE: "\u2197",
+  };
 
   // Board geometry
   const RAIL_LEFT = 52;
@@ -131,11 +146,11 @@
       api.controlsEl.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button id="sb-left-btn" class="${leftActive}" style="padding:10px;">ðŸ¤š Left-Handed</button>
-            <button id="sb-right-btn" class="${rightActive}" style="padding:10px;">Right-Handed âœ‹</button>
+            <button id="sb-left-btn" class="\${leftActive}" style="padding:10px;">\${SB.leftHand} Left-Handed</button>
+            <button id="sb-right-btn" class="\${rightActive}" style="padding:10px;">Right-Handed \${SB.rightHand}</button>
           </div>
           <button id="sb-start-btn" class="btn-gold-lg" style="padding:12px;">
-            ðŸš‚ All Aboard â€” Start (9 Balls)
+            \${SB.train} All Aboard \${SB.emDash} Start (9 Balls)
           </button>
         </div>
       `;
@@ -148,7 +163,7 @@
     if (gameState === "gameover") {
       api.controlsEl.innerHTML = `
         <button id="sb-replay-btn" class="btn-gold-lg" style="max-width:260px;">
-          ðŸŽŸï¸ Ride Again
+          ${SB.ticket} Ride Again
         </button>
       `;
       document.getElementById("sb-replay-btn").addEventListener("click", () => {
@@ -158,11 +173,11 @@
       return;
     }
 
-    const handLabel = handedness === "right" ? "âœ‹ Right" : "ðŸ¤š Left";
+    const handLabel = handedness === "right" ? `${SB.rightHand} Right` : `${SB.leftHand} Left`;
     api.controlsEl.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:360px;gap:10px;">
         <span style="font-size:0.82rem;color:#ffe58f;font-weight:700;">
-          â„ï¸ Balls left: ${ballsLeft}
+          \${SB.snow} Balls left: \${ballsLeft}
         </span>
         <button id="sb-swap-hand" class="btn-secondary" style="padding:7px 12px;font-size:0.78rem;">
           ${handLabel} (Switch)
@@ -231,7 +246,7 @@
       popups.push({
         x: ball.x,
         y: ball.y - 10,
-        text: pts >= 100 ? `ðŸŽŸï¸ +${label}!` : `+${label}!`,
+        text: pts >= 100 ? `${SB.ticket} +${label}!` : `+${label}!`,
         alpha: 1,
         gold: pts >= 50,
       });
@@ -495,7 +510,6 @@
     ctx.fillStyle = deckGrad;
     ctx.fillRect(RAIL_LEFT - 4, 36, RAIL_RIGHT - RAIL_LEFT + 8, GUTTER_Y - 36);
 
-    // Subtle twinkling stars on target deck
     STARS.forEach((s) => {
       const alpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(tick + s.phase));
       ctx.fillStyle = `rgba(255, 244, 200, ${alpha.toFixed(2)})`;
@@ -504,20 +518,18 @@
       ctx.fill();
     });
 
-    // 3. Snowy Polar Express Railroad Alley (Lower Ramp)
+    // 3. Snowy Polar Express Railroad Alley
     const laneGrad = ctx.createLinearGradient(0, BUMP_Y, 0, H - 16);
     laneGrad.addColorStop(0, "#152b4f");
     laneGrad.addColorStop(1, "#0b1830");
     ctx.fillStyle = laneGrad;
     ctx.fillRect(RAIL_LEFT - 4, BUMP_Y, RAIL_RIGHT - RAIL_LEFT + 8, H - BUMP_Y - 16);
 
-    // Wooden railroad ties across the snowy lane
     ctx.fillStyle = "rgba(120, 82, 48, 0.36)";
     for (let ty = BUMP_Y + 22; ty < H - 24; ty += 26) {
       ctx.fillRect(RAIL_LEFT + 28, ty, RAIL_RIGHT - RAIL_LEFT - 56, 7);
     }
 
-    // Twin frosted silver train rails leading up to the jump bump
     ctx.strokeStyle = "rgba(180, 224, 255, 0.32)";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -527,7 +539,6 @@
     ctx.lineTo(RAIL_RIGHT - 62, BUMP_Y + 6);
     ctx.stroke();
 
-    // Angled guide chevrons on the player's active throwing side
     const guideX = getHandSpawnX();
     const lean = handedness === "right" ? -14 : 14;
     ctx.strokeStyle = "rgba(245, 197, 66, 0.32)";
@@ -548,7 +559,7 @@
     ctx.fillStyle = "rgba(168, 220, 255, 0.35)";
     ctx.font = "700 10px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("â„ï¸ SNOWY GUTTER / BALL RETURN â„ï¸", W / 2, GUTTER_Y + 8);
+    ctx.fillText(`${SB.snow} SNOWY GUTTER / BALL RETURN ${SB.snow}`, W / 2, GUTTER_Y + 8);
 
     // 5. Brushed Brass "All Aboard" Launch Bump
     const bumpGrad = ctx.createLinearGradient(0, GUTTER_Y + 18, 0, BUMP_Y + 10);
@@ -559,9 +570,9 @@
     ctx.fillRect(RAIL_LEFT - 4, GUTTER_Y + 18, RAIL_RIGHT - RAIL_LEFT + 8, BUMP_Y - GUTTER_Y - 4);
     ctx.fillStyle = "#160d04";
     ctx.font = "900 9px sans-serif";
-    ctx.fillText("â–² ALL ABOARD LAUNCH BUMP â–²", W / 2, GUTTER_Y + 32);
+    ctx.fillText(`${SB.upTri} ALL ABOARD LAUNCH BUMP ${SB.upTri}`, W / 2, GUTTER_Y + 32);
 
-    // 6. Polar Express Locomotive Side Rails (Deep Navy + Brass Trim + Rivets)
+    // 6. Polar Express Locomotive Side Rails
     ctx.fillStyle = "#122447";
     ctx.fillRect(RAIL_LEFT - 18, 36, 14, H - 52);
     ctx.fillRect(RAIL_RIGHT + 4, 36, 14, H - 52);
@@ -570,7 +581,6 @@
     ctx.fillRect(RAIL_LEFT - 6, 36, 3, H - 52);
     ctx.fillRect(RAIL_RIGHT + 3, 36, 3, H - 52);
 
-    // Brass rivets down both rails
     ctx.fillStyle = "rgba(255, 229, 143, 0.65)";
     for (let ry = 54; ry < H - 24; ry += 32) {
       ctx.beginPath();
@@ -579,7 +589,7 @@
       ctx.fill();
     }
 
-    // 7. Header Marquee (Golden Ticket Brass Style)
+    // 7. Header Marquee
     ctx.fillStyle = "#081226";
     ctx.fillRect(0, 0, W, 36);
     ctx.strokeStyle = "rgba(245, 197, 66, 0.5)";
@@ -592,7 +602,7 @@
     ctx.fillStyle = "#f5c542";
     ctx.font = "900 13px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("ðŸš‚ THE POLAR EXPRESS â€¢ GOLDEN TICKET SKEE-BALL", W / 2, 23);
+    ctx.fillText(`${SB.train} THE POLAR EXPRESS ${SB.bullet} GOLDEN TICKET SKEE-BALL`, W / 2, 23);
 
     // 8. Outer U-Shaped Frosted Silver Wall
     ctx.save();
@@ -616,7 +626,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // 9. Large Concentric 10-Point Ring (Frosted Silver & Warm Train Glow)
+    // 9. Large Concentric 10-Point Ring
     ctx.save();
     ctx.beginPath();
     ctx.arc(RING_10.x, RING_10.y, RING_10.r, 0, Math.PI * 2);
@@ -635,7 +645,6 @@
     ctx.lineWidth = RING_10.wallThick;
     ctx.stroke();
 
-    // "10" Brass Ticket Plaque at bottom of ring
     ctx.fillStyle = "#0b1830";
     ctx.fillRect(RING_10.x - 15, RING_10.y + RING_10.r - 12, 30, 16);
     ctx.strokeStyle = "#f5c542";
@@ -648,7 +657,7 @@
     ctx.fillText("10", RING_10.x, RING_10.y + RING_10.r - 4);
     ctx.restore();
 
-    // 10. Individual Raised Circular Cups (Golden Ticket 100s + Frosted Silver 20-50)
+    // 10. Individual Raised Circular Cups
     CUPS.forEach((c) => {
       ctx.beginPath();
       ctx.arc(c.x, c.y + 4, c.r + 2, 0, Math.PI * 2);
@@ -684,7 +693,7 @@
     ctx.font = "700 10px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
-      handedness === "right" ? "RIGHT-HAND LAUNCH â†–" : "â†— LEFT-HAND LAUNCH",
+      handedness === "right" ? `RIGHT-HAND LAUNCH ${SB.arrowNW}` : `${SB.arrowNE} LEFT-HAND LAUNCH`,
       zoneX + zoneW / 2,
       560
     );
@@ -720,138 +729,3 @@
         ctx.strokeRect(barX, barY, 12, barH);
       }
     }
-
-    // Draw Snowball
-    if (ball) {
-      const depthScale = 0.82 + (ball.y / H) * 0.24;
-      const airScale = 1 + ball.z * 0.009;
-      const drawR = ball.r * depthScale * airScale;
-      const drawY = ball.y - ball.z * 1.15;
-
-      if (ball.z > 1) {
-        ctx.beginPath();
-        ctx.ellipse(
-          ball.x,
-          ball.y + 4,
-          ball.r * depthScale * 0.9,
-          ball.r * depthScale * 0.5,
-          0,
-          0,
-          Math.PI * 2
-        );
-        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-        ctx.fill();
-      }
-
-      const grad = ctx.createRadialGradient(
-        ball.x - drawR * 0.3,
-        drawY - drawR * 0.3,
-        2,
-        ball.x,
-        drawY,
-        drawR
-      );
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(1, ball.state === "gutter" ? "#5c6f8a" : "#9bd4ff");
-
-      ctx.beginPath();
-      ctx.arc(ball.x, drawY, drawR, 0, Math.PI * 2);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.strokeStyle = ball.state === "gutter" ? "#3b495e" : "#e3f3ff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    // Floating score popups
-    popups.forEach((p) => {
-      ctx.save();
-      ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.gold ? "#f5c542" : "#e3f3ff";
-      ctx.font = p.gold ? "900 24px sans-serif" : "800 18px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(p.text, p.x, p.y);
-      ctx.restore();
-    });
-
-    // Start Setup Overlay Card
-    if (gameState === "setup") {
-      ctx.fillStyle = "rgba(8, 16, 36, 0.9)";
-      ctx.fillRect(32, 178, W - 64, 174);
-      ctx.strokeStyle = "#f5c542";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(32, 178, W - 64, 174);
-
-      ctx.fillStyle = "#f5c542";
-      ctx.font = "900 20px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("ðŸš‚ THE POLAR EXPRESS", W / 2, 214);
-
-      ctx.fillStyle = "#a8dcff";
-      ctx.font = "700 13px sans-serif";
-      const stanceText =
-        handedness === "right"
-          ? "Stance: Right-Handed (Angled Left â†–)"
-          : "Stance: Left-Handed (Angled Right â†—)";
-      ctx.fillText(stanceText, W / 2, 252);
-
-      ctx.fillStyle = "#dbeafe";
-      ctx.font = "600 12px sans-serif";
-      ctx.fillText("Pick your hand below, then tap ALL ABOARD!", W / 2, 290);
-      ctx.fillText("Swipe up the tracks to punch Golden Tickets.", W / 2, 314);
-    }
-
-    // Game Over Overlay Card
-    if (gameState === "gameover") {
-      ctx.fillStyle = "rgba(8, 16, 36, 0.92)";
-      ctx.fillRect(36, 195, W - 72, 165);
-      ctx.strokeStyle = "#f5c542";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(36, 195, W - 72, 165);
-
-      ctx.fillStyle = "#f5c542";
-      ctx.font = "900 24px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("ðŸŽŸï¸ BELIEVE! ALL ABOARD!", W / 2, 240);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 18px sans-serif";
-      ctx.fillText(`Final Score: ${score}`, W / 2, 280);
-
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = "700 15px sans-serif";
-      ctx.fillText(`Earned +${Math.max(15, Math.floor(score / 4))} Golden Tickets!`, W / 2, 318);
-    }
-  }
-
-  function loop() {
-    update();
-    draw();
-    rafId = requestAnimationFrame(loop);
-  }
-
-  window.FlatleyArcade.register("skeeball", {
-    init(canvasEl, gameApi) {
-      canvas = canvasEl;
-      ctx = canvas.getContext("2d");
-      api = gameApi;
-
-      handlers.down = onPointerDown;
-      handlers.move = onPointerMove;
-      handlers.up = onPointerUp;
-
-      canvas.addEventListener("pointerdown", handlers.down);
-      window.addEventListener("pointermove", handlers.move);
-      window.addEventListener("pointerup", handlers.up);
-
-      enterSetup();
-      rafId = requestAnimationFrame(loop);
-    },
-    destroy() {
-      cancelAnimationFrame(rafId);
-      if (canvas) canvas.removeEventListener("pointerdown", handlers.down);
-      window.removeEventListener("pointermove", handlers.move);
-      window.removeEventListener("pointerup", handlers.up);
-    },
-  });
-})();
