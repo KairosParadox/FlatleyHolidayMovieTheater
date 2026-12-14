@@ -212,6 +212,7 @@ const MOVIES = [
     title: "Red One",
     theater: "CAPT Flores Theater",
     namedTheater: true,
+	gameId: "mora",
     icon: ICONS.shield,
     gradient: "linear-gradient(145deg, #69141d, #192236)",
     quote: "\"Code Name: Red One. North Pole mission is officially a go!\"",
@@ -299,6 +300,12 @@ const ARCADE_GAMES = [
     movie: `RADM McCoy Theater ${ICONS.bullet} Die Hard`,
     title: `${ICONS.diehard} Nakatomi Tower Stacker`,
     desc: "Time your taps to stack 20 floors to the Rooftop Helipad for the Mega Bonus.",
+  },
+  {
+    id: "mora",
+    movie: `CAPT Flores Theater ${ICONS.bullet} Red One`,
+    title: `${ICONS.shield} M.O.R.A. Naughty or Nice`,
+    desc: "Run a 3-reel M.O.R.A. threat scan to discover your holiday clearnance and win tickets.",
   },
 ];
 
@@ -398,27 +405,43 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => toast.classList.add("hidden"), 2600);
 }
 
-function renderDirectory() {
-  const container = document.getElementById("theater-directory");
-  const named = MOVIES.filter((m) => m.namedTheater);
-  container.innerHTML = named
-    .map(
-      (m) => `
-      <div class="theater-row" data-movie-id="${m.id}">
-        <div>
-          <div class="theater-name">${m.theater}</div>
-          <div class="theater-movie">${m.icon} ${m.title}</div>
-        </div>
-        <span class="now-pill">${m.gameId ? `${ICONS.joystick} PLAY` : "NOW SHOWING"}</span>
-      </div>
-    `
-    )
-    .join("");
-
-  container.querySelectorAll(".theater-row").forEach((el) => {
-    el.addEventListener("click", () => openPosterModal(el.dataset.movieId));
-  });
-}
+function renderDirectory() { 
+  const container = document.getElementById("theater-directory"); 
+  const named = MOVIES.filter((m) => m.namedTheater); 
+  container.innerHTML = named 
+    .map( 
+      (m) => ` 
+      <div class="theater-row" data-movie-id="${m.id}"> 
+        <div> 
+          <div class="theater-name">${m.theater}</div> 
+          <div class="theater-movie">${m.icon} ${m.title}</div> 
+        </div> 
+        ${ 
+          m.gameId 
+            ? `<button type="button" class="now-pill play-pill-btn" data-launch-game="${m.gameId}"> 
+                 ${ICONS.joystick} PLAY 
+               </button>` 
+            : `<span class="now-pill">NOW SHOWING</span>` 
+        } 
+      </div> 
+    ` 
+    ) 
+    .join(""); 
+ 
+  // Clicking the row opens the poster & +50 ticket bonus modal 
+  container.querySelectorAll(".theater-row").forEach((el) => { 
+    el.addEventListener("click", () => openPosterModal(el.dataset.movieId)); 
+  }); 
+ 
+  // Clicking the PLAY button launches the arcade game directly 
+  container.querySelectorAll("button[data-launch-game]").forEach((btn) => { 
+    btn.addEventListener("click", (e) => { 
+      e.stopPropagation(); 
+      SoundFX.click(); 
+      window.FlatleyArcade.launch(btn.dataset.launchGame); 
+    }); 
+  }); 
+} 
 
 function renderPosters() {
   const container = document.getElementById("poster-gallery");
@@ -523,6 +546,28 @@ function openPosterModal(movieId) {
     playShortcut.classList.add("hidden");
   }
 
+  // Watch Official Trailer link button (100% ASCII-safe & popup-blocker friendly) 
+  let trailerLink = document.getElementById("modal-trailer-link"); 
+  if (!trailerLink) { 
+    trailerLink = document.createElement("a"); 
+    trailerLink.id = "modal-trailer-link"; 
+    trailerLink.className = "btn-secondary"; 
+    trailerLink.target = "_blank"; 
+    trailerLink.rel = "noopener noreferrer"; 
+    trailerLink.style.display = "block"; 
+    trailerLink.style.width = "100%"; 
+    trailerLink.style.marginTop = "8px"; 
+    trailerLink.style.padding = "12px"; 
+    trailerLink.style.textDecoration = "none"; 
+    trailerLink.style.textAlign = "center"; 
+    claimBtn.parentNode.appendChild(trailerLink); 
+  } 
+ 
+  const trailerQuery = encodeURIComponent(`${movie.title} official holiday movie trailer`); 
+  trailerLink.href = movie.trailerUrl || `https://www.youtube.com/results?search_query=${trailerQuery}`; 
+  trailerLink.textContent = "\u{1F3AC} Watch Official Trailer"; 
+  trailerLink.onclick = () => SoundFX.click(); 	
+	
   modal.classList.remove("hidden");
 }
 
@@ -623,26 +668,45 @@ function handlePrizeClick(prizeId) {
   }
 }
 
-// 8. SNOWFALL & GRISWOLD EASTER EGG
-function initSnow(count = 24) {
-  const layer = document.getElementById("snow-layer");
-  layer.innerHTML = "";
-  for (let i = 0; i < count; i++) {
-    const flake = document.createElement("div");
-    flake.className = "snowflake";
-    flake.textContent = i % 3 === 0 ? ICONS.snow : ICONS.bullet;
-    flake.style.left = Math.random() * 100 + "vw";
-    flake.style.fontSize = 10 + Math.random() * 12 + "px";
-    flake.style.animationDuration = 6 + Math.random() * 8 + "s";
-    flake.style.animationDelay = Math.random() * 6 + "s";
-    layer.appendChild(flake);
-  }
-}
-
-function spawnSnowBurst() {
-  initSnow(55);
-  setTimeout(() => initSnow(24), 5000);
-}
+// 8. SNOWFALL & GRISWOLD EASTER EGG 
+function createFlake(isBurst = false) { 
+  const flake = document.createElement("div"); 
+  flake.className = isBurst ? "snowflake burst-flake" : "snowflake"; 
+  flake.textContent = Math.random() < 0.4 ? ICONS.snow : ICONS.bullet; 
+  flake.style.left = Math.random() * 100 + "vw"; 
+  flake.style.fontSize = (isBurst ? 12 : 10) + Math.random() * 12 + "px"; 
+ 
+  const duration = isBurst ? 3.5 + Math.random() * 3.5 : 6 + Math.random() * 8; 
+  flake.style.animationDuration = duration + "s"; 
+  flake.style.animationDelay = (isBurst ? Math.random() * 1.4 : Math.random() * 6) + "s"; 
+ 
+  if (isBurst) { 
+    flake.style.animationIterationCount = "1"; 
+    flake.addEventListener("animationend", () => flake.remove(), { once: true }); 
+  } 
+  return flake; 
+} 
+ 
+function initSnow(count = 24) { 
+  const layer = document.getElementById("snow-layer"); 
+  layer.innerHTML = ""; 
+  for (let i = 0; i < count; i++) { 
+    layer.appendChild(createFlake(false)); 
+  } 
+} 
+ 
+function spawnSnowBurst() { 
+  const layer = document.getElementById("snow-layer"); 
+  if (!layer) return; 
+ 
+  // Cap active burst flakes so rapid taps stay smooth on phones 
+  const activeBurst = layer.querySelectorAll(".burst-flake").length; 
+  const toAdd = Math.max(0, Math.min(35, 90 - activeBurst)); 
+ 
+  for (let i = 0; i < toAdd; i++) { 
+    layer.appendChild(createFlake(true)); 
+  } 
+} 
 
 function triggerGriswoldLights() {
   SoundFX.griswold();
