@@ -831,11 +831,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (AppState.soundEnabled) SoundFX.click();
   });
 
-  document.getElementById("enter-theater-btn").addEventListener("click", () => {
-    SoundFX.unlock();
-    SoundFX.bell();
-    document.getElementById("welcome-screen").classList.add("hidden");
-    document.getElementById("app-shell").classList.remove("hidden");
+  // Welcome screen 4-button direct launchers
+  document.querySelectorAll("[data-enter-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SoundFX.unlock();
+      SoundFX.bell();
+      document.getElementById("welcome-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      switchTab(btn.dataset.enterTab);
+    });
   });
 
   document.getElementById("frosty-snow-btn").addEventListener("click", () => {
