@@ -1558,3 +1558,26 @@ body[data-theme="griswold"] .bottom-nav {
 .welcome-tile-btn .tile-icon {
   font-size: 1.65rem;
 }
+
+.marquee-box {
+  padding: 16px 16px;
+}
+
+.dept-badge {
+  margin-bottom: 6px;
+}
+
+.marquee-box h1 {
+  margin-bottom: 8px;
+}
+
+.welcome-subtitle,
+.welcome-feature-tag {
+  margin-bottom: 12px;
+}
+
+.welcome-tile-btn {
+  min-height: 68px;
+  padding: 10px 8px;
+}
+
