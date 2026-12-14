@@ -253,6 +253,85 @@ const MOVIES = [
   },
 ];
 
+// Verified official YouTube trailer / preview IDs for in-app iframe playback
+const TRAILER_IDS = {
+  frosty: "Q49o_VQg8C4",        // Frosty the Snowman (Classic Holiday Preview)
+  diehard: "2TQ-pOvI6Xo",       // Die Hard (1988) Official Trailer
+  rudolph: "lZfM8-w2p3w",       // Rudolph the Red-Nosed Reindeer (1964) Official Trailer
+  charliebrown: "LCz4FNe_S1U",  // A Charlie Brown Christmas (Apple TV Official Clip)
+  vacation: "NBTTipJX-h4",      // National Lampoon's Christmas Vacation (1989) Trailer
+  redone: "8pIxnwkRvWs",        // Red One (2024) Official Trailer
+  polarexpress: "TQhRqtt-Fpo",  // The Polar Express (2004) Official Trailer
+  homealone: "jEDaVHmw7r4",     // Home Alone (1990) Official Trailer
+  elf: "gW9wRNqQ_P8",           // Elf (2003) Official Trailer
+  wonderfullife: "iLR3gZrU2Xo", // It's a Wonderful Life (1946) Official Trailer
+};
+
+function openTrailerModal(movie) {
+  let tModal = document.getElementById("trailer-modal");
+  if (!tModal) {
+    tModal = document.createElement("div");
+    tModal.id = "trailer-modal";
+    tModal.className = "modal hidden";
+    tModal.setAttribute("role", "dialog");
+    tModal.innerHTML = `
+      <div class="modal-card trailer-modal-card">
+        <button id="close-trailer-modal" class="modal-close" aria-label="Close">\u2715</button>
+        <p id="trailer-modal-theater" class="modal-theater-tag"></p>
+        <h3 id="trailer-modal-title"></h3>
+        <div class="trailer-frame-wrap">
+          <iframe
+            id="trailer-iframe"
+            title="Movie Trailer"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="trailer-fallback-row">
+          <a id="trailer-ext-link" class="btn-secondary" target="_blank" rel="noopener noreferrer"
+             style="flex:1;text-decoration:none;text-align:center;">
+            Open on YouTube
+          </a>
+          <button id="trailer-done-btn" class="btn-gold-lg" style="flex:1;">
+            Back to Lobby
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(tModal);
+
+    const closePlayer = () => {
+      const frame = document.getElementById("trailer-iframe");
+      if (frame) frame.src = ""; // Stops audio immediately when closed
+      tModal.classList.add("hidden");
+    };
+
+    document.getElementById("close-trailer-modal").addEventListener("click", closePlayer);
+    document.getElementById("trailer-done-btn").addEventListener("click", closePlayer);
+    tModal.addEventListener("click", (e) => {
+      if (e.target.id === "trailer-modal") closePlayer();
+    });
+  }
+
+  const videoId = TRAILER_IDS[movie.id];
+  const query = encodeURIComponent(`${movie.title} official movie trailer`);
+
+  document.getElementById("trailer-modal-theater").textContent = movie.theater;
+  document.getElementById("trailer-modal-title").textContent = `\u{1F3AC} ${movie.title}`;
+
+  const iframe = document.getElementById("trailer-iframe");
+  iframe.src = videoId
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1`
+    : "";
+
+  document.getElementById("trailer-ext-link").href = videoId
+    ? `https://www.youtube.com/watch?v=${videoId}`
+    : `https://www.youtube.com/results?search_query=${query}`;
+
+  document.getElementById("poster-modal").classList.add("hidden");
+  tModal.classList.remove("hidden");
+}
+
 // Auto-detect real poster images in ./assets/ across common extensions
 const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "JPG", "PNG"];
 const verifiedPhotos = new Map();
@@ -305,7 +384,7 @@ const ARCADE_GAMES = [
     id: "mora",
     movie: `CAPT Flores Theater ${ICONS.bullet} Red One`,
     title: `${ICONS.shield} M.O.R.A. Naughty or Nice`,
-    desc: "Run a 3-reel M.O.R.A. threat scan to discover your holiday clearnance and win tickets.",
+    desc: "Run a 3-reel M.O.R.A. threat scan to discover your holiday clearance and win tickets.",
   },
 ];
 
@@ -546,27 +625,25 @@ function openPosterModal(movieId) {
     playShortcut.classList.add("hidden");
   }
 
-  // Watch Official Trailer link button (100% ASCII-safe & popup-blocker friendly) 
-  let trailerLink = document.getElementById("modal-trailer-link"); 
-  if (!trailerLink) { 
-    trailerLink = document.createElement("a"); 
-    trailerLink.id = "modal-trailer-link"; 
-    trailerLink.className = "btn-secondary"; 
-    trailerLink.target = "_blank"; 
-    trailerLink.rel = "noopener noreferrer"; 
-    trailerLink.style.display = "block"; 
-    trailerLink.style.width = "100%"; 
-    trailerLink.style.marginTop = "8px"; 
-    trailerLink.style.padding = "12px"; 
-    trailerLink.style.textDecoration = "none"; 
-    trailerLink.style.textAlign = "center"; 
-    claimBtn.parentNode.appendChild(trailerLink); 
-  } 
- 
-  const trailerQuery = encodeURIComponent(`${movie.title} official holiday movie trailer`); 
-  trailerLink.href = movie.trailerUrl || `https://www.youtube.com/results?search_query=${trailerQuery}`; 
-  trailerLink.textContent = "\u{1F3AC} Watch Official Trailer"; 
-  trailerLink.onclick = () => SoundFX.click(); 	
+  // Watch Official Trailer (In-App YouTube Iframe Player)
+  let trailerBtn = document.getElementById("modal-trailer-link");
+  if (!trailerBtn || trailerBtn.tagName !== "BUTTON") {
+    if (trailerBtn) trailerBtn.remove();
+    trailerBtn = document.createElement("button");
+    trailerBtn.id = "modal-trailer-link";
+    trailerBtn.type = "button";
+    trailerBtn.className = "btn-secondary";
+    trailerBtn.style.width = "100%";
+    trailerBtn.style.marginTop = "8px";
+    trailerBtn.style.padding = "12px";
+    claimBtn.parentNode.appendChild(trailerBtn);
+  }
+
+  trailerBtn.textContent = "\u{1F3AC} Watch Official Trailer";
+  trailerBtn.onclick = () => {
+    SoundFX.click();
+    openTrailerModal(movie);
+  }; 	
 	
   modal.classList.remove("hidden");
 }
