@@ -1,6 +1,6 @@
 /* ============================================================================
-   FLATLEY HOLIDAY ARCADE -- GAME 6: ELF SLEIGH RUN (3 DIFFICULTY MODES)
-   Easy -> Medium (15+ Gifts) -> Hard (18+ Gifts) | Candy-Cane Clausometer
+   FLATLEY HOLIDAY ARCADE -- GAME 6: ELF SLEIGH RUN (REBALANCED 3-TIER MODES)
+   Easy (Casual) -> Medium (Choppers + Breeze) -> Hard (NYC Blizzard + Wind!)
    100% ASCII-Safe Unicode Escapes (Immune to Windows Encoding Issues)
    ============================================================================ */
 
@@ -28,20 +28,31 @@
     warn: "\u26A0\uFE0F",
     lock: "\u{1F512}",
     trophy: "\u{1F3C6}",
+    chopper: "\u{1F681}",
   };
 
-  // Difficulty definitions (tuned so 15+ / 18+ / 22+ deliveries are challenging & fair)
+  // Distinct, sharply separated difficulty configs
   const MODES = {
     easy: {
       id: "easy",
       label: "Easy",
       scroll: 145,
       jetScroll: 225,
-      targetRate: 1.22,
-      houseChance: 0.36,
-      obstacleRate: 2.0,
+      targetRate: 1.24,
+      houseChance: 0.34,
+      obstacleRate: 2.15,
+      chopperChance: 0.0,
       pickupRate: 2.1,
-      spiritDrain: 4.0,
+      spiritDrain: 3.8,
+      spiritGainScale: 1.0,
+      jetDuration: 4.5,
+      dropCooldown: 0.26,
+      hitPadding: 10,
+      targetScale: 1.0,
+      wind: 0,
+      damageHit: 20,
+      damageCloud: 10,
+      damageGround: 24,
       goal: 15,
       nextMode: "medium",
       ticketMult: 1.0,
@@ -49,30 +60,50 @@
     medium: {
       id: "medium",
       label: "Medium",
-      scroll: 185,
-      jetScroll: 265,
-      targetRate: 1.02,
+      scroll: 205,
+      jetScroll: 285,
+      targetRate: 0.98,
       houseChance: 0.50,
-      obstacleRate: 1.38,
-      pickupRate: 3.2,
-      spiritDrain: 4.8,
+      obstacleRate: 1.22,
+      chopperChance: 0.30,
+      pickupRate: 3.5,
+      spiritDrain: 5.4,
+      spiritGainScale: 0.82,
+      jetDuration: 3.5,
+      dropCooldown: 0.34,
+      hitPadding: 4,
+      targetScale: 0.88,
+      wind: -1.1,
+      damageHit: 28,
+      damageCloud: 15,
+      damageGround: 34,
       goal: 18,
       nextMode: "hard",
-      ticketMult: 1.35,
+      ticketMult: 1.4,
     },
     hard: {
       id: "hard",
       label: "Hard",
-      scroll: 225,
-      jetScroll: 305,
-      targetRate: 0.88,
-      houseChance: 0.60,
-      obstacleRate: 1.02,
-      pickupRate: 4.5,
-      spiritDrain: 5.6,
-      goal: 22,
+      scroll: 270,
+      jetScroll: 350,
+      targetRate: 0.78,
+      houseChance: 0.62,
+      obstacleRate: 0.76,
+      chopperChance: 0.44,
+      pickupRate: 5.4,
+      spiritDrain: 7.2,
+      spiritGainScale: 0.68,
+      jetDuration: 2.8,
+      dropCooldown: 0.42,
+      hitPadding: 0,
+      targetScale: 0.76,
+      wind: -2.4,
+      damageHit: 35,
+      damageCloud: 20,
+      damageGround: 46,
+      goal: 20,
       nextMode: null,
-      ticketMult: 1.75,
+      ticketMult: 2.0,
     },
   };
 
@@ -91,9 +122,9 @@
   let rafId = null;
   let lastTime = 0;
   let tick = 0;
-  let gameState = "ready";   // ready | playing | gameover
-  let endReason = "saved";   // saved | short | crash | spirit
-  let justUnlocked = null;   // "medium" | "hard" | null
+  let gameState = "ready";
+  let endReason = "saved";
+  let justUnlocked = null;
   let selectedMode = "easy";
   let unlockedModes = ["easy"];
 
@@ -153,12 +184,11 @@
   }
 
   function initSnow() {
-
-    snow = Array.from({ length: 34 }, () => ({
+    snow = Array.from({ length: 58 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: 1.2 + Math.random() * 2,
-      s: 0.7 + Math.random() * 1.4,
+      r: 1.2 + Math.random() * 2.2,
+      s: 0.9 + Math.random() * 1.6,
     }));
   }
 
@@ -203,7 +233,7 @@
     obstacles = [];
     pickups = [];
     popups = [];
-    timers = { target: 0.25, obstacle: m.obstacleRate * 0.85, pickup: m.pickupRate * 0.8 };
+    timers = { target: 0.25, obstacle: m.obstacleRate * 0.75, pickup: m.pickupRate * 0.85 };
     api.setScore(0);
     api.sound.bell();
     lastTime = performance.now();
@@ -216,7 +246,6 @@
     justUnlocked = null;
     clearThrust();
 
-    // Surviving 35s requires hitting the gift quota to count as a full mode clear!
     if (reason === "saved" && deliveries < m.goal) {
       endReason = "short";
     } else {
@@ -248,7 +277,7 @@
     health = Math.max(0, health - amount);
     if (label) {
       sleigh.wobble = 1;
-      spirit = Math.max(0, spirit - 8);
+      spirit = Math.max(0, spirit - 10);
       api.sound.tone(145, 0.15, "sawtooth", 0.09);
       popups.push({
         x: sleigh.x + 14,
@@ -265,13 +294,14 @@
   }
 
   function dropGift() {
+    const m = getMode();
     if (gameState !== "playing" || dropCooldown > 0) return;
-    dropCooldown = 0.24;
+    dropCooldown = m.dropCooldown;
     const giftColors = ["#e62e36", "#22c55e", "#f5c542", "#3b82f6"];
     presents.push({
       x: sleigh.x + 8,
       y: sleigh.y + 18,
-      vx: jetTimer > 0 ? 2.5 : 1.6,
+      vx: (jetTimer > 0 ? 2.4 : 1.5) + m.wind * 0.4,
       vy: 2.0,
       color: giftColors[Math.floor(Math.random() * giftColors.length)],
       rot: 0,
@@ -399,24 +429,41 @@
     const m = getMode();
     const roll = Math.random();
     if (roll < m.houseChance) {
-      // Houses/Rooftops (more frequent on Medium & Hard!)
-      const extraH = selectedMode === "hard" ? 18 : selectedMode === "medium" ? 10 : 0;
-      const h = 66 + Math.random() * (14 + extraH);
-      targets.push({ kind: "chimney", x: W + 30, y: GROUND_Y - h, w: 58, h, hit: false, bumped: false });
-    } else if (roll < m.houseChance + 0.22) {
-      targets.push({ kind: "buddy", x: W + 30, y: GROUND_Y - 34, w: 46, h: 36, hit: false });
+      const extraH = selectedMode === "hard" ? 36 : selectedMode === "medium" ? 18 : 0;
+      const h = 68 + Math.random() * (14 + extraH);
+      const w = Math.round(58 * m.targetScale);
+      targets.push({ kind: "chimney", x: W + 30, y: GROUND_Y - h, w, h, hit: false, bumped: false });
+    } else if (roll < m.houseChance + 0.20) {
+      targets.push({ kind: "buddy", x: W + 30, y: GROUND_Y - 34, w: Math.round(46 * m.targetScale), h: 36, hit: false });
     } else {
-      targets.push({ kind: "cheer", x: W + 30, y: GROUND_Y - 26, w: 68, h: 28, hit: false });
+      targets.push({ kind: "cheer", x: W + 30, y: GROUND_Y - 26, w: Math.round(68 * m.targetScale), h: 28, hit: false });
     }
   }
 
   function spawnObstacle() {
-    if (Math.random() < 0.58) {
-      const bonusH = selectedMode === "hard" ? 28 : selectedMode === "medium" ? 14 : 0;
-      const h = 76 + Math.random() * (56 + bonusH);
-      obstacles.push({ kind: "pine", x: W + 30, y: GROUND_Y - h, w: 36, h, bumped: false });
+    const m = getMode();
+    const r = Math.random();
+    if (r < m.chopperChance) {
+      // Medium & Hard: Fast patrolling mid-air helicopter / drone!
+      obstacles.push({
+        kind: "chopper",
+        x: W + 35,
+        y: 85 + Math.random() * 240,
+        baseY: 0,
+        w: 42,
+        h: 28,
+        phase: Math.random() * Math.PI * 2,
+        bumped: false,
+      });
+      obstacles[obstacles.length - 1].baseY = obstacles[obstacles.length - 1].y;
+    } else if (r < m.chopperChance + 0.45) {
+      // Tall Central Park Pine
+      const bonusH = selectedMode === "hard" ? 54 : selectedMode === "medium" ? 26 : 0;
+      const h = 82 + Math.random() * (56 + bonusH);
+      obstacles.push({ kind: "pine", x: W + 30, y: GROUND_Y - h, w: 38, h, bumped: false });
     } else {
-      obstacles.push({ kind: "cloud", x: W + 40, y: 78 + Math.random() * 210, w: 68, h: 32, bumped: false });
+      // Storm Cloud
+      obstacles.push({ kind: "cloud", x: W + 40, y: 78 + Math.random() * 220, w: 72, h: 34, bumped: false });
     }
   }
 
@@ -433,9 +480,10 @@
   }
 
   function addSpirit(amount) {
-    spirit = Math.max(0, Math.min(100, spirit + amount));
+    const m = getMode();
+    spirit = Math.max(0, Math.min(100, spirit + amount * m.spiritGainScale));
     if (spirit >= 100 && jetTimer <= 0) {
-      jetTimer = 4.5;
+      jetTimer = m.jetDuration;
       api.sound.tone(180, 0.2, "sawtooth", 0.1, 0);
       api.sound.bell();
       popups.push({
@@ -450,14 +498,21 @@
   }
 
   function update(dt) {
+    const m = getMode();
     tick += dt * 8;
 
-    snow.forEach((f) => {
-      f.y += f.s;
-      f.x -= 0.45;
+    // Snowfall intensifies visually on Medium & Hard!
+    const activeSnowCount = selectedMode === "hard" ? 58 : selectedMode === "medium" ? 42 : 26;
+    const snowWindX = selectedMode === "hard" ? -4.2 : selectedMode === "medium" ? -1.8 : -0.45;
+    const snowSpeedMult = selectedMode === "hard" ? 1.85 : selectedMode === "medium" ? 1.3 : 1.0;
+
+    for (let i = 0; i < activeSnowCount; i++) {
+      const f = snow[i];
+      f.y += f.s * snowSpeedMult;
+      f.x += snowWindX;
       if (f.y > H) { f.y = -4; f.x = Math.random() * W; }
-      if (f.x < -4) f.x = W + 4;
-    });
+      if (f.x < -6) f.x = W + 6;
+    }
 
     popups.forEach((p) => {
       p.y -= 36 * dt;
@@ -466,8 +521,6 @@
     popups = popups.filter((p) => p.alpha > 0);
 
     if (gameState !== "playing") return;
-
-    const m = getMode();
 
     timeLeft -= dt;
     if (timeLeft <= 0) {
@@ -484,7 +537,7 @@
       jetTimer -= dt;
       if (jetTimer <= 0) {
         jetTimer = 0;
-        spirit = 50;
+        spirit = 48;
       }
     } else {
       spirit = Math.max(0, spirit - m.spiritDrain * dt);
@@ -498,11 +551,15 @@
     const scrollSpeed = (jetActive ? m.jetScroll : m.scroll) * dt;
     skylineOffset = (skylineOffset + scrollSpeed * 0.25) % W;
 
+    // Flight Physics + Blizzard Gust Turbulence on Hard
     if (isThrusting()) {
-      sleigh.vy -= 16.5 * dt;
+      sleigh.vy -= 17.5 * dt;
     }
-    sleigh.vy += 6.8 * dt;
-    sleigh.vy = Math.max(-5.0, Math.min(5.0, sleigh.vy));
+    sleigh.vy += 7.2 * dt;
+    if (selectedMode === "hard" && !jetActive) {
+      sleigh.vy += Math.sin(tick * 0.9) * 2.1 * dt; // Subtle storm updrafts/downdrafts
+    }
+    sleigh.vy = Math.max(-5.2, Math.min(5.2, sleigh.vy));
     sleigh.y += sleigh.vy;
 
     if (sleigh.y < 64) {
@@ -516,9 +573,9 @@
       sleigh.vy = 0;
       sleigh.scraping = true;
       sleigh.wobble = 0.6;
-      damageSleigh(28 * dt, null);
+      damageSleigh(m.damageGround * dt, null);
       if (groundSfxCooldown <= 0 && !jetActive) {
-        groundSfxCooldown = 0.32;
+        groundSfxCooldown = 0.3;
         api.sound.tone(110, 0.1, "sawtooth", 0.08);
         popups.push({ x: sleigh.x + 10, y: sleigh.y - 20, text: "PULL UP!", color: "#ff7875", alpha: 1 });
       }
@@ -534,13 +591,13 @@
     timers.target -= dt;
     if (timers.target <= 0) {
       spawnTarget();
-      timers.target = jetActive ? m.targetRate * 0.78 : m.targetRate;
+      timers.target = jetActive ? m.targetRate * 0.8 : m.targetRate;
     }
 
     timers.obstacle -= dt;
     if (timers.obstacle <= 0) {
       spawnObstacle();
-      timers.obstacle = m.obstacleRate + Math.random() * 0.75;
+      timers.obstacle = m.obstacleRate + Math.random() * 0.45;
     }
 
     timers.pickup -= dt;
@@ -559,8 +616,8 @@
           sleigh.y - 12 < t.y + t.h;
         if (hitHouse) {
           t.bumped = true;
-          sleigh.vy = -2.4;
-          damageSleigh(22, "House Hit!");
+          sleigh.vy = -2.6;
+          damageSleigh(m.damageHit, "House Hit!");
           if (gameState !== "playing") return;
         }
       }
@@ -568,7 +625,13 @@
     targets = targets.filter((t) => t.x + t.w > -20);
 
     for (const o of obstacles) {
-      o.x -= scrollSpeed * (o.kind === "cloud" ? 0.85 : 1);
+      if (o.kind === "chopper") {
+        o.x -= scrollSpeed * 1.28;
+        o.y = o.baseY + Math.sin(tick * 0.8 + o.phase) * (selectedMode === "hard" ? 36 : 20);
+      } else {
+        o.x -= scrollSpeed * (o.kind === "cloud" ? 0.85 : 1);
+      }
+
       if (!o.bumped && !jetActive) {
         const hit =
           sleigh.x + 24 > o.x &&
@@ -577,13 +640,15 @@
           sleigh.y - 12 < o.y + o.h;
         if (hit) {
           o.bumped = true;
-          sleigh.vy = o.kind === "pine" ? -2.4 : (Math.random() - 0.5) * 3;
-          damageSleigh(o.kind === "pine" ? 22 : 12, o.kind === "pine" ? "Tree Hit!" : "Storm!");
+          sleigh.vy = o.kind === "cloud" ? (Math.random() - 0.5) * 4 : -2.6;
+          const dmg = o.kind === "cloud" ? m.damageCloud : m.damageHit;
+          const lbl = o.kind === "chopper" ? "Chopper!" : o.kind === "pine" ? "Tree Hit!" : "Storm!";
+          damageSleigh(dmg, lbl);
           if (gameState !== "playing") return;
         }
       }
     }
-    obstacles = obstacles.filter((o) => o.x + o.w > -30);
+    obstacles = obstacles.filter((o) => o.x + o.w > -40);
 
     for (let i = pickups.length - 1; i >= 0; i--) {
       const p = pickups[i];
@@ -592,7 +657,7 @@
         const pts = jetActive ? p.pts * 2 : p.pts;
         score += pts;
         api.setScore(score);
-        health = Math.min(100, health + 5);
+        health = Math.min(100, health + (selectedMode === "hard" ? 4 : 6));
         addSpirit(p.boost);
         api.sound.ticket();
         popups.push({ x: p.x, y: p.y - 10, text: `+${pts} ${IC.sparkle}`, color: "#ffe58f", alpha: 1 });
@@ -602,17 +667,24 @@
       }
     }
 
+    // Presents (affected by crosswind on Medium & Hard!)
     for (let i = presents.length - 1; i >= 0; i--) {
       const g = presents[i];
+      g.vx += m.wind * 0.65 * dt;
       g.x += g.vx;
       g.y += g.vy;
-      g.vy += 12.2 * dt;
-      g.rot += 3.5 * dt;
+      g.vy += 12.6 * dt;
+      g.rot += 3.8 * dt;
 
       let landed = false;
       for (const t of targets) {
         if (t.hit) continue;
-        if (g.x > t.x - 12 && g.x < t.x + t.w + 12 && g.y + 10 >= t.y && g.y <= t.y + t.h) {
+        if (
+          g.x > t.x - m.hitPadding &&
+          g.x < t.x + t.w + m.hitPadding &&
+          g.y + 10 >= t.y &&
+          g.y <= t.y + t.h
+        ) {
           t.hit = true;
           landed = true;
           deliveries++;
@@ -654,21 +726,31 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Night Sky
+    // 1. Mode-Specific Sky Atmosphere
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    sky.addColorStop(0, selectedMode === "hard" ? "#0b071c" : "#071026");
-    sky.addColorStop(0.7, selectedMode === "hard" ? "#1e1640" : "#11254a");
-    sky.addColorStop(1, "#1e3a5f");
+    if (selectedMode === "hard") {
+      sky.addColorStop(0, "#120724");
+      sky.addColorStop(0.65, "#281442");
+      sky.addColorStop(1, "#33224f");
+    } else if (selectedMode === "medium") {
+      sky.addColorStop(0, "#09142e");
+      sky.addColorStop(0.7, "#182c59");
+      sky.addColorStop(1, "#264373");
+    } else {
+      sky.addColorStop(0, "#071026");
+      sky.addColorStop(0.7, "#11254a");
+      sky.addColorStop(1, "#1e3a5f");
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = "rgba(255, 245, 200, 0.88)";
+    ctx.fillStyle = selectedMode === "hard" ? "rgba(255, 210, 220, 0.72)" : "rgba(255, 245, 200, 0.88)";
     ctx.beginPath();
     ctx.arc(W - 64, 96, 24, 0, Math.PI * 2);
     ctx.fill();
 
     // 2. Parallax NYC Skyline
-    ctx.fillStyle = "#0a1730";
+    ctx.fillStyle = selectedMode === "hard" ? "#110924" : "#0a1730";
     for (let copy = 0; copy < 2; copy++) {
       SKYLINE.forEach((b) => {
         const bx = b.x - skylineOffset + copy * W;
@@ -678,12 +760,24 @@
       });
     }
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-    snow.forEach((f) => {
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    // Snowfall (diagonal blizzard streaks on Hard!)
+    const activeSnowCount = selectedMode === "hard" ? 58 : selectedMode === "medium" ? 42 : 26;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.strokeStyle = "rgba(220, 240, 255, 0.45)";
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < activeSnowCount; i++) {
+      const f = snow[i];
+      if (selectedMode === "hard") {
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y);
+        ctx.lineTo(f.x + 8, f.y - 4);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
     // 3. Central Park Ground
     ctx.fillStyle = "#e6f4ff";
@@ -691,7 +785,7 @@
     ctx.fillStyle = "#b8d9f5";
     ctx.fillRect(0, GROUND_Y, W, 5);
 
-    // 4. Obstacles
+    // 4. Obstacles (Pines, Storm Clouds & Mid-Air Choppers!)
     obstacles.forEach((o) => {
       if (o.kind === "pine") {
         ctx.fillStyle = "#165c34";
@@ -708,47 +802,64 @@
         ctx.lineTo(o.x + o.w * 0.75, o.y + 22);
         ctx.closePath();
         ctx.fill();
+      } else if (o.kind === "chopper") {
+        // High-visibility warning badge behind patrolling helicopter
+        const cx = o.x + o.w / 2;
+        const cy = o.y + o.h / 2;
+        ctx.fillStyle = "rgba(239, 68, 68, 0.32)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ff7875";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.font = "26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(IC.chopper, cx, cy);
       } else {
-        ctx.fillStyle = "rgba(200, 218, 236, 0.78)";
+        ctx.fillStyle = selectedMode === "hard" ? "rgba(148, 163, 184, 0.85)" : "rgba(200, 218, 236, 0.78)";
         ctx.beginPath();
         ctx.ellipse(o.x + o.w / 2, o.y + o.h / 2, o.w / 2, o.h / 2, 0, 0, Math.PI * 2);
         ctx.fill();
       }
     });
 
-    // 5. Ground Targets (High-Contrast Houses, Cheer Zones & Buddy)
+    // 5. Ground Targets
     targets.forEach((t) => {
       if (t.kind === "chimney") {
         ctx.fillStyle = t.hit ? "#276749" : "#5c2424";
         ctx.fillRect(t.x, t.y + 14, t.w, t.h - 14);
+        const chimW = Math.max(18, t.w * 0.44);
+        const chimX = t.x + (t.w - chimW) / 2;
         ctx.fillStyle = t.hit ? "#6ee7b7" : "#9b2c2c";
-        ctx.fillRect(t.x + 16, t.y, 26, 18);
+        ctx.fillRect(chimX, t.y, chimW, 18);
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(t.x + 14, t.y, 30, 4);
+        ctx.fillRect(chimX - 2, t.y, chimW + 4, 4);
       } else if (t.kind === "cheer") {
         ctx.fillStyle = t.hit ? "rgba(110, 231, 183, 0.45)" : "rgba(245, 197, 66, 0.38)";
         ctx.fillRect(t.x, t.y, t.w, t.h);
         ctx.strokeStyle = t.hit ? "#6ee7b7" : "#f5c542";
         ctx.lineWidth = 2.5;
         ctx.strokeRect(t.x, t.y, t.w, t.h);
-        ctx.font = "16px sans-serif";
+        ctx.font = "15px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
-        ctx.fillText(t.hit ? `${IC.note}${IC.sparkle}${IC.note}` : `${IC.note} SING ${IC.note}`, t.x + t.w / 2, t.y + 19);
+        ctx.fillText(t.hit ? `${IC.note}${IC.sparkle}` : `${IC.note} SING`, t.x + t.w / 2, t.y + 19);
       } else if (t.kind === "buddy") {
         const hop = Math.abs(Math.sin(tick * 1.4)) * 6;
-        const bx = t.x + 22;
+        const bx = t.x + t.w / 2;
         const by = t.y + 12 - hop;
 
         ctx.fillStyle = "#14532d";
         ctx.beginPath();
-        ctx.arc(bx, by, 24, 0, Math.PI * 2);
+        ctx.arc(bx, by, 23, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#f5c542";
         ctx.lineWidth = 3.5;
         ctx.stroke();
 
-        ctx.font = "30px sans-serif";
+        ctx.font = "28px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(IC.elf, bx, by + 1);
@@ -855,7 +966,7 @@
       ctx.restore();
     }
 
-    // 9. CLAUSOMETER Side Gauge (Candy-Cane Sparkle at 100%!)
+    // 9. CLAUSOMETER Side Gauge
     const gX = 14, gY = 78, gW = 18, gH = 148;
     const lowSpirit = spirit < 25 && jetTimer <= 0 && gameState === "playing";
     const flashRed = lowSpirit && Math.floor(tick * 2) % 2 === 0;
@@ -917,11 +1028,16 @@
       ctx.font = "900 11px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(`${IC.warn} LOW SPIRIT! DROP GIFTS!`, W / 2, 74);
+    } else if (selectedMode === "hard" && gameState === "playing") {
+      ctx.fillStyle = "rgba(216, 180, 254, 0.9)";
+      ctx.font = "800 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("BLIZZARD WIND ACTIVE \u2014 LEAD YOUR DROPS!", W / 2, 70);
     }
 
-    // 10. Top HUD: Sleigh Integrity + Live Delivery Quota + Timer
+    // 10. Top HUD
     const m = getMode();
-    ctx.fillStyle = "#12261a";
+    ctx.fillStyle = selectedMode === "hard" ? "#261238" : "#12261a";
     ctx.fillRect(0, 0, W, 50);
     ctx.strokeStyle = "rgba(245, 197, 66, 0.5)";
     ctx.lineWidth = 1.5;
@@ -941,7 +1057,6 @@
     ctx.lineWidth = 1.4;
     ctx.strokeRect(hbX, hbY, hbW, hbH);
 
-    // Live Delivery Quota Tracker
     ctx.fillStyle = deliveries >= m.goal ? "#6ee7b7" : "#ffe58f";
     ctx.font = "900 14px sans-serif";
     ctx.textAlign = "center";
@@ -974,7 +1089,7 @@
         const msg = justUnlocked
           ? `${IC.trophy} UNLOCKED ${MODES[justUnlocked].label.toUpperCase()} MODE!`
           : selectedMode === "hard"
-          ? `${IC.trophy} NORTH POLE ACE! You mastered Hard Mode!`
+          ? `${IC.trophy} NORTH POLE ACE! You conquered the Blizzard!`
           : `Quota met (${deliveries}/${m.goal})! Great flying!`;
         drawEndCard(`${IC.sparkle} CHRISTMAS SAVED!`, `Score: ${score}  (${deliveries}/${m.goal} Gifts)`, msg, `Earned +${tix} Golden Tickets!`, false);
       } else if (endReason === "short") {
@@ -982,7 +1097,7 @@
           `${IC.warn} NEED MORE GIFTS!`,
           `Delivered ${deliveries} / ${m.goal} Gifts`,
           `You survived, but need ${m.goal}+ gifts to clear ${m.label} Mode!`,
-          `Earned +${tix} Golden Tickets — Try Again!`,
+          `Earned +${tix} Golden Tickets \u2014 Try Again!`,
           true
         );
       } else if (endReason === "spirit") {
@@ -990,14 +1105,14 @@
           `${IC.warn} CLAUSOMETER EMPTY!`,
           `Score: ${score}  (${deliveries}/${m.goal} Gifts)`,
           "Santa's sleigh ran out of Christmas Spirit! Drop more gifts!",
-          `Earned +${tix} Golden Tickets — Try Again!`,
+          `Earned +${tix} Golden Tickets \u2014 Try Again!`,
           true
         );
       } else {
         drawEndCard(
           `${IC.crash} SLEIGH CRASHED!`,
           `Score: ${score}  (${deliveries}/${m.goal} Gifts)`,
-          "Watch out for trees, rooftops & the ground — try again!",
+          "Watch out for choppers, trees, roofs & ground!",
           `Earned +${tix} Golden Tickets!`,
           true
         );
@@ -1024,7 +1139,6 @@
     ctx.font = "800 15px sans-serif";
     ctx.fillText("Hold THRUST to fly  |  Tap DROP GIFT", W / 2, 180);
 
-    // Clausometer Summary Box
     ctx.fillStyle = "rgba(245, 197, 66, 0.16)";
     ctx.fillRect(26, 200, W - 52, 152);
     ctx.strokeStyle = "#f5c542";
@@ -1048,17 +1162,22 @@
     ctx.font = "900 14px sans-serif";
     ctx.fillText("0% = Sleigh Stalls!", W / 2, 340);
 
-    // Mode Goal Banner
     ctx.fillStyle = "#ffe58f";
     ctx.font = "900 15px sans-serif";
     const goalText = m.nextMode
       ? `${m.label.toUpperCase()} GOAL: ${m.goal}+ ${IC.gift} unlocks ${MODES[m.nextMode].label}!`
-      : `HARD GOAL: Deliver ${m.goal}+ ${IC.gift} (1.75x Tix!)`;
+      : `HARD BLIZZARD: ${m.goal}+ ${IC.gift} (2x Tix!)`;
     ctx.fillText(goalText, W / 2, 392);
 
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "700 14px sans-serif";
-    ctx.fillText("Avoid trees, roofs & scraping the ground!", W / 2, 424);
+    const modeNote =
+      selectedMode === "hard"
+        ? `${IC.chopper} Fast Choppers + Blizzard Crosswind!`
+        : selectedMode === "medium"
+        ? `${IC.chopper} Mid-Air Choppers + Brisk Wind!`
+        : "Avoid trees, roofs & scraping the ground!";
+    ctx.fillText(modeNote, W / 2, 424);
 
     ctx.fillStyle = "#6ee7b7";
     ctx.font = "800 13px sans-serif";
