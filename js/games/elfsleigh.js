@@ -1,6 +1,6 @@
 /* ============================================================================
    FLATLEY HOLIDAY ARCADE -- GAME 6: ELF SLEIGH RUN (CENTRAL PARK CLIMAX)
-   Sleigh Integrity Damage (Ground/Trees/Houses) + Reliable Mobile Hold-Thrust
+   Full Clausometer Briefing + 0% Spirit Stall + Sleigh Integrity + Mobile Hold
    100% ASCII-Safe Unicode Escapes (Immune to Windows Encoding Issues)
    ============================================================================ */
 
@@ -24,6 +24,7 @@
     bullet: "\u2022",
     sparkle: "\u2728",
     crash: "\u{1F4A5}",
+    warn: "\u26A0\uFE0F",
   };
 
   const SKYLINE = [
@@ -42,18 +43,17 @@
   let lastTime = 0;
   let tick = 0;
   let gameState = "ready"; // ready | playing | gameover
-  let crashed = false;
+  let endReason = "saved"; // saved | crash | spirit
   let score = 0;
   let deliveries = 0;
   let health = 100;        // Sleigh Integrity 0..100
   let timeLeft = FLIGHT_DURATION;
-  let spirit = 55;         // Clausometer 0..100
+  let spirit = 60;         // Clausometer 0..100
   let jetTimer = 0;
   let dropCooldown = 0;
   let groundSfxCooldown = 0;
   let skylineOffset = 0;
 
-  // Track active thrust sources independently so mobile holds never cancel early
   let thrustSources = { btn: false, canvas: false, key: false };
   let activeBtnPointerId = null;
   let activeCanvasPointerId = null;
@@ -91,12 +91,12 @@
 
   function enterReady() {
     gameState = "ready";
-    crashed = false;
+    endReason = "saved";
     score = 0;
     deliveries = 0;
     health = 100;
     timeLeft = FLIGHT_DURATION;
-    spirit = 55;
+    spirit = 60;
     jetTimer = 0;
     clearThrust();
     sleigh = { x: 86, y: 210, vy: 0, wobble: 0, scraping: false };
@@ -111,12 +111,12 @@
 
   function startRun() {
     gameState = "playing";
-    crashed = false;
+    endReason = "saved";
     score = 0;
     deliveries = 0;
     health = 100;
     timeLeft = FLIGHT_DURATION;
-    spirit = 55;
+    spirit = 60;
     jetTimer = 0;
     dropCooldown = 0;
     groundSfxCooldown = 0;
@@ -127,24 +127,26 @@
     obstacles = [];
     pickups = [];
     popups = [];
-    timers = { target: 0.25, obstacle: 1.8, pickup: 2.0 };
+    timers = { target: 0.25, obstacle: 1.8, pickup: 1.8 };
     api.setScore(0);
     api.sound.bell();
     lastTime = performance.now();
     renderControls();
   }
 
-  function endRun(didCrash) {
+  function endRun(reason) {
     gameState = "gameover";
-    crashed = didCrash;
+    endReason = reason; // "saved" | "crash" | "spirit"
     clearThrust();
-    if (didCrash) {
-      api.sound.tone(140, 0.2, "sawtooth", 0.12, 0);
-      api.sound.tone(85, 0.35, "sawtooth", 0.12, 0.16);
-    } else {
+
+    if (reason === "saved") {
       api.sound.bell();
+    } else {
+      api.sound.tone(150, 0.2, "sawtooth", 0.11, 0);
+      api.sound.tone(95, 0.34, "sawtooth", 0.11, 0.16);
     }
-    const baseTickets = didCrash ? 10 : 20;
+
+    const baseTickets = reason === "saved" ? 20 : 10;
     const ticketsEarned = Math.max(baseTickets, Math.floor(score / 5));
     api.awardTickets(ticketsEarned);
     renderControls();
@@ -155,7 +157,7 @@
     health = Math.max(0, health - amount);
     if (label) {
       sleigh.wobble = 1;
-      spirit = Math.max(5, spirit - 10);
+      spirit = Math.max(0, spirit - 8);
       api.sound.tone(145, 0.15, "sawtooth", 0.09);
       popups.push({
         x: sleigh.x + 14,
@@ -167,7 +169,7 @@
     }
     if (health <= 0) {
       health = 0;
-      endRun(true);
+      endRun("crash");
     }
   }
 
@@ -198,9 +200,13 @@
     }
 
     if (gameState === "gameover") {
+      const btnText =
+        endReason === "saved"
+          ? `${IC.elf} Fly Again`
+          : `${IC.elf} Try Again & Save Christmas!`;
       api.controlsEl.innerHTML = `
-        <button id="elf-replay-btn" class="btn-gold-lg" style="max-width:260px;">
-          ${IC.elf} Fly Again
+        <button id="elf-replay-btn" class="btn-gold-lg" style="max-width:290px;">
+          ${btnText}
         </button>
       `;
       document.getElementById("elf-replay-btn").addEventListener("click", startRun);
@@ -221,8 +227,6 @@
     `;
 
     const thrustBtn = document.getElementById("elf-thrust-btn");
-
-    // Prevent mobile long-press context menu from interrupting hold
     thrustBtn.addEventListener("contextmenu", (e) => e.preventDefault());
 
     thrustBtn.addEventListener("pointerdown", (e) => {
@@ -320,7 +324,7 @@
     timeLeft -= dt;
     if (timeLeft <= 0) {
       timeLeft = 0;
-      endRun(false);
+      endRun("saved");
       return;
     }
 
@@ -332,16 +336,21 @@
       jetTimer -= dt;
       if (jetTimer <= 0) {
         jetTimer = 0;
-        spirit = 45;
+        spirit = 50;
       }
     } else {
-      spirit = Math.max(8, spirit - 2.6 * dt);
+      // Clausometer drains steadily; hitting 0% stalls Santa's sleigh!
+      spirit = Math.max(0, spirit - 4.2 * dt);
+      if (spirit <= 0) {
+        spirit = 0;
+        endRun("spirit");
+        return;
+      }
     }
 
     const scrollSpeed = (jetActive ? 225 : 145) * dt;
     skylineOffset = (skylineOffset + scrollSpeed * 0.25) % W;
 
-    // Responsive T-6B Flight Physics
     if (isThrusting()) {
       sleigh.vy -= 16.5 * dt;
     }
@@ -349,20 +358,19 @@
     sleigh.vy = Math.max(-5.0, Math.min(5.0, sleigh.vy));
     sleigh.y += sleigh.vy;
 
-    // Ceiling clamp
     if (sleigh.y < 64) {
       sleigh.y = 64;
       sleigh.vy = 0.2;
     }
 
-    // Ground contact -> continuous damage over time!
+    // Ground scraping damages sleigh continuously
     const groundContactY = GROUND_Y - 18;
     if (sleigh.y >= groundContactY) {
       sleigh.y = groundContactY;
       sleigh.vy = 0;
       sleigh.scraping = true;
       sleigh.wobble = 0.6;
-      damageSleigh(28 * dt, null); // Drains health continuously while dragging on the ground
+      damageSleigh(28 * dt, null);
       if (groundSfxCooldown <= 0 && !jetActive) {
         groundSfxCooldown = 0.32;
         api.sound.tone(110, 0.1, "sawtooth", 0.08);
@@ -377,11 +385,10 @@
       sleigh.wobble = Math.max(0, sleigh.wobble - dt * 3);
     }
 
-    // Spawners
     timers.target -= dt;
     if (timers.target <= 0) {
       spawnTarget();
-      timers.target = jetActive ? 1.15 : 1.65;
+      timers.target = jetActive ? 1.15 : 1.55;
     }
 
     timers.obstacle -= dt;
@@ -393,10 +400,10 @@
     timers.pickup -= dt;
     if (timers.pickup <= 0) {
       spawnPickup();
-      timers.pickup = 2.3 + Math.random() * 1.3;
+      timers.pickup = 2.1 + Math.random() * 1.2;
     }
 
-    // Move Targets & check if sleigh crashes into a House / Rooftop!
+    // Targets & House Collisions
     for (const t of targets) {
       t.x -= scrollSpeed * (t.kind === "buddy" ? 1.2 : 1);
       if (t.kind === "chimney" && !t.bumped && !jetActive) {
@@ -415,7 +422,7 @@
     }
     targets = targets.filter((t) => t.x + t.w > -20);
 
-    // Move Obstacles (Trees & Clouds deal Sleigh Integrity damage!)
+    // Obstacles (Trees & Clouds)
     for (const o of obstacles) {
       o.x -= scrollSpeed * (o.kind === "cloud" ? 0.85 : 1);
       if (!o.bumped && !jetActive) {
@@ -434,7 +441,7 @@
     }
     obstacles = obstacles.filter((o) => o.x + o.w > -30);
 
-    // Move Airborne Pickups (also gently repair +5% sleigh integrity!)
+    // Pickups
     for (let i = pickups.length - 1; i >= 0; i--) {
       const p = pickups[i];
       p.x -= scrollSpeed * 0.95;
@@ -452,7 +459,7 @@
       }
     }
 
-    // Move Dropped Presents & Check Deliveries
+    // Presents
     for (let i = presents.length - 1; i >= 0; i--) {
       const g = presents[i];
       g.x += g.vx;
@@ -474,7 +481,7 @@
           api.setScore(score);
 
           if (t.kind === "buddy") {
-            addSpirit(28);
+            addSpirit(30);
             api.sound.bell();
             popups.push({
               x: Math.min(W - 95, Math.max(95, t.x + 20)),
@@ -484,11 +491,11 @@
               alpha: 1,
             });
           } else if (t.kind === "chimney") {
-            addSpirit(16);
+            addSpirit(18);
             api.sound.ticket();
             popups.push({ x: t.x + t.w / 2, y: t.y - 12, text: `Chimney! +${basePts}`, color: "#6ee7b7", alpha: 1 });
           } else {
-            addSpirit(22);
+            addSpirit(24);
             api.sound.ticket();
             popups.push({ x: t.x + t.w / 2, y: t.y - 14, text: `${IC.note} Cheer! +${basePts}`, color: "#a8dcff", alpha: 1 });
           }
@@ -505,7 +512,7 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Snowy NYC Night Sky
+    // 1. Night Sky
     const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
     sky.addColorStop(0, "#071026");
     sky.addColorStop(0.7, "#11254a");
@@ -536,13 +543,13 @@
       ctx.fill();
     });
 
-    // 3. Central Park Snowy Ground
+    // 3. Central Park Ground
     ctx.fillStyle = "#e6f4ff";
     ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
     ctx.fillStyle = "#b8d9f5";
     ctx.fillRect(0, GROUND_Y, W, 5);
 
-    // 4. Obstacles (Pines & Clouds)
+    // 4. Obstacles
     obstacles.forEach((o) => {
       if (o.kind === "pine") {
         ctx.fillStyle = "#165c34";
@@ -567,7 +574,7 @@
       }
     });
 
-    // 5. Ground Targets (Houses/Chimneys, Cheer Zones, Buddy)
+    // 5. Ground Targets
     targets.forEach((t) => {
       if (t.kind === "chimney") {
         ctx.fillStyle = t.hit ? "#276749" : "#5c2424";
@@ -635,7 +642,6 @@
       ctx.translate(sleigh.x, sleigh.y);
       ctx.rotate(tilt);
 
-      // Golden Jet Shield ring when Jet Engine is active
       if (jetTimer > 0) {
         ctx.strokeStyle = "rgba(245, 197, 66, 0.75)";
         ctx.lineWidth = 3;
@@ -644,7 +650,6 @@
         ctx.stroke();
       }
 
-      // Thrust / Jet Flame
       if (jetTimer > 0 || (isThrusting() && gameState === "playing")) {
         const flameLen = jetTimer > 0 ? 34 + Math.random() * 14 : 18 + Math.random() * 8;
         ctx.fillStyle = jetTimer > 0 ? "#f5c542" : "#f97316";
@@ -656,7 +661,6 @@
         ctx.fill();
       }
 
-      // Ground scrape sparks
       if (sleigh.scraping && gameState === "playing") {
         ctx.fillStyle = "#ff4d4f";
         ctx.beginPath();
@@ -664,7 +668,6 @@
         ctx.fill();
       }
 
-      // Gold Sleigh Runner
       ctx.strokeStyle = "#f5c542";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -673,7 +676,6 @@
       ctx.quadraticCurveTo(32, 15, 32, 6);
       ctx.stroke();
 
-      // Sleigh Body
       ctx.fillStyle = sleigh.wobble > 0.3 ? "#ff4d4f" : "#c53030";
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(-24, -4, 48, 17, 6);
@@ -690,23 +692,35 @@
       ctx.restore();
     }
 
-    // 9. Clausometer Side Gauge (Left Edge)
-    const gX = 12, gY = 78, gW = 16, gH = 150;
-    ctx.fillStyle = "rgba(6, 12, 26, 0.82)";
+    // 9. CLAUSOMETER Side Gauge (Left Edge)
+    const gX = 14, gY = 78, gW = 18, gH = 148;
+    const lowSpirit = spirit < 25 && jetTimer <= 0 && gameState === "playing";
+    const flashRed = lowSpirit && Math.floor(tick * 2) % 2 === 0;
+
+    ctx.fillStyle = "rgba(6, 12, 26, 0.85)";
     ctx.fillRect(gX, gY, gW, gH);
     const fillH = (gH * spirit) / 100;
-    ctx.fillStyle = jetTimer > 0 ? "#f5c542" : spirit > 60 ? "#22c55e" : spirit > 30 ? "#f5c542" : "#ef4444";
+    ctx.fillStyle = jetTimer > 0 ? "#f5c542" : spirit > 55 ? "#22c55e" : spirit > 25 ? "#f5c542" : "#ef4444";
     ctx.fillRect(gX, gY + gH - fillH, gW, fillH);
-    ctx.strokeStyle = "#ffe58f";
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = flashRed ? "#ff4d4f" : "#ffe58f";
+    ctx.lineWidth = flashRed ? 2.5 : 1.8;
     ctx.strokeRect(gX, gY, gW, gH);
-    ctx.fillStyle = "#ffe58f";
+
+    ctx.fillStyle = flashRed ? "#ff7875" : "#ffe58f";
     ctx.font = "900 9px sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillText("CLAUS", gX - 3, gY - 6);
+    ctx.fillText("CLAUSOMETER", 8, gY - 7);
+    ctx.fillText(`${Math.round(spirit)}%`, gX - 1, gY + gH + 13);
 
-    // 10. Top HUD Marquee + Live Sleigh Integrity Bar
+    if (lowSpirit) {
+      ctx.fillStyle = "#ff7875";
+      ctx.font = "900 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${IC.warn} LOW SPIRIT! DROP GIFTS!`, W / 2, 74);
+    }
+
+    // 10. Top HUD Marquee + Sleigh Integrity Bar
     ctx.fillStyle = "#12261a";
     ctx.fillRect(0, 0, W, 50);
     ctx.strokeStyle = "rgba(245, 197, 66, 0.5)";
@@ -718,7 +732,6 @@
     ctx.textAlign = "left";
     ctx.fillText(`${IC.elf} SLEIGH INTEGRITY`, 12, 18);
 
-    // Sleigh Health Bar
     const hbX = 12, hbY = 25, hbW = 155, hbH = 14;
     ctx.fillStyle = "rgba(0,0,0,0.65)";
     ctx.fillRect(hbX, hbY, hbW, hbH);
@@ -744,43 +757,128 @@
       ctx.restore();
     });
 
-    // 12. Ready / Game Over Cards
+    // 12. Detailed Landing Briefing / End-of-Run Cards
     if (gameState === "ready") {
-      drawCard(
-        `${IC.elf} ELF SLEIGH RUN`,
-        "Hold THRUST (or Sky) & tap DROP GIFT!",
-        "Avoid trees, houses & ground — fill CLAUS for Jet Shield!"
-      );
+      drawBriefingCard();
     } else if (gameState === "gameover") {
-      const baseTix = crashed ? 10 : 20;
+      const baseTix = endReason === "saved" ? 20 : 10;
       const tix = Math.max(baseTix, Math.floor(score / 5));
-      drawCard(
-        crashed ? `${IC.crash} SLEIGH CRASHED!` : `${IC.sparkle} CHRISTMAS SAVED!`,
-        `Score: ${score}  (${deliveries} Gifts Delivered)`,
-        `Earned +${tix} Golden Tickets!`
-      );
+
+      if (endReason === "saved") {
+        drawEndCard(
+          `${IC.sparkle} CHRISTMAS SAVED!`,
+          `Score: ${score}  (${deliveries} Gifts Delivered)`,
+          "The Clausometer stayed high! Great flying!",
+          `Earned +${tix} Golden Tickets!`,
+          false
+        );
+      } else if (endReason === "spirit") {
+        drawEndCard(
+          `${IC.warn} CLAUSOMETER EMPTY!`,
+          `Score: ${score}  (${deliveries} Gifts Delivered)`,
+          "Santa's sleigh ran out of Christmas Spirit! Drop more gifts to save Christmas!",
+          `Earned +${tix} Golden Tickets — Try Again!`,
+          true
+        );
+      } else {
+        drawEndCard(
+          `${IC.crash} SLEIGH CRASHED!`,
+          `Score: ${score}  (${deliveries} Gifts Delivered)`,
+          "Watch out for trees, rooftops, and the ground — try again to save Christmas!",
+          `Earned +${tix} Golden Tickets!`,
+          true
+        );
+      }
     }
   }
 
-  function drawCard(title, line1, line2) {
-    ctx.fillStyle = "rgba(8, 22, 14, 0.92)";
-    ctx.fillRect(22, 195, W - 44, 165);
-    ctx.strokeStyle = crashed ? "#ef4444" : "#f5c542";
+  function drawBriefingCard() {
+    ctx.fillStyle = "rgba(8, 22, 14, 0.94)";
+    ctx.fillRect(16, 118, W - 32, 322);
+    ctx.strokeStyle = "#f5c542";
     ctx.lineWidth = 3;
-    ctx.strokeRect(22, 195, W - 44, 165);
+    ctx.strokeRect(16, 118, W - 32, 322);
 
-    ctx.fillStyle = crashed ? "#ff7875" : "#f5c542";
-    ctx.font = "900 21px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(title, W / 2, 238);
+    ctx.fillStyle = "#f5c542";
+    ctx.font = "900 21px sans-serif";
+    ctx.fillText(`${IC.elf} ELF SLEIGH RUN`, W / 2, 152);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 13px sans-serif";
+    ctx.fillText("Hold THRUST (or Sky) to fly & tap DROP GIFT!", W / 2, 180);
+
+    // Clausometer explanation box
+    ctx.fillStyle = "rgba(245, 197, 66, 0.12)";
+    ctx.fillRect(28, 198, W - 56, 142);
+    ctx.strokeStyle = "rgba(245, 197, 66, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(28, 198, W - 56, 142);
+
+    ctx.fillStyle = "#ffe58f";
+    ctx.font = "900 13px sans-serif";
+    ctx.fillText("HOW THE CLAUSOMETER WORKS", W / 2, 220);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 12px sans-serif";
+    ctx.fillText("Christmas Spirit drains as you fly over NYC.", W / 2, 244);
+    ctx.fillText(`Refill it: drop ${IC.gift} on Crowds, Chimneys & Buddy,`, W / 2, 266);
+    ctx.fillText(`or grab floating ${IC.candy} Candy & ${IC.syrup} Maple Syrup!`, W / 2, 286);
+
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = "800 12px sans-serif";
+    ctx.fillText(`100% = ${IC.fire} JET ENGINE (2x Points + Shield!)`, W / 2, 310);
+
+    ctx.fillStyle = "#ff8a8e";
+    ctx.font = "800 12px sans-serif";
+    ctx.fillText("0% = Sleigh stalls — keep Spirit up to save Christmas!", W / 2, 330);
+
+    // Sleigh Integrity note
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "700 12px sans-serif";
+    ctx.fillText("Avoid trees, houses & scraping the ground!", W / 2, 372);
+    ctx.fillStyle = "#f5c542";
+    ctx.font = "800 12px sans-serif";
+    ctx.fillText("Survive 35 seconds to deliver Christmas!", W / 2, 404);
+  }
+
+  function drawEndCard(title, stats, encouragement, ticketsLine, isAlert) {
+    ctx.fillStyle = "rgba(8, 22, 14, 0.94)";
+    ctx.fillRect(18, 175, W - 36, 205);
+    ctx.strokeStyle = isAlert ? "#ef4444" : "#f5c542";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(18, 175, W - 36, 205);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = isAlert ? "#ff7875" : "#f5c542";
+    ctx.font = "900 20px sans-serif";
+    ctx.fillText(title, W / 2, 214);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 15px sans-serif";
-    ctx.fillText(line1, W / 2, 278);
+    ctx.fillText(stats, W / 2, 248);
+
+    // Cleanly wrap encouragement message
+    ctx.fillStyle = "#dbeafe";
+    ctx.font = "600 13px sans-serif";
+    const words = encouragement.split(" ");
+    let line = "";
+    let y = 282;
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > W - 76 && line) {
+        ctx.fillText(line, W / 2, y);
+        line = w;
+        y += 18;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, W / 2, y);
 
     ctx.fillStyle = "#6ee7b7";
-    ctx.font = "700 12px sans-serif";
-    ctx.fillText(line2, W / 2, 314);
+    ctx.font = "800 14px sans-serif";
+    ctx.fillText(ticketsLine, W / 2, 354);
   }
 
   function loop(now) {
@@ -798,7 +896,6 @@
       api = gameApi;
       initSnow();
 
-      // Also allow holding directly on the sky canvas to thrust!
       handlers.cDown = (e) => {
         if (gameState !== "playing") return;
         e.preventDefault();
