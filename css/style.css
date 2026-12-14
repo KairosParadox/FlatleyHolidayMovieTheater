@@ -1066,3 +1066,433 @@ textarea {
   min-height: 48px;
 }
 
+/* ============================================================================ 
+   MOBILE VIEWPORT FIT FIX (Fits Safari/Chrome without full-screen mode) 
+   ============================================================================ */ 
+.welcome-overlay { 
+  height: 100vh; 
+  height: 100dvh; 
+  overflow-y: auto; 
+  padding: 14px; 
+} 
+ 
+.marquee-box { 
+  padding: 20px 16px; 
+} 
+ 
+.app-shell { 
+  min-height: 100vh; 
+  min-height: 100dvh; 
+  padding-bottom: calc(78px + env(safe-area-inset-bottom)); 
+} 
+ 
+.game-overlay { 
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  right: 0; 
+  bottom: 0; 
+  height: 100vh; 
+  height: 100dvh; 
+  display: flex; 
+  flex-direction: column; 
+  overflow: hidden; 
+} 
+ 
+.game-top-bar { 
+  flex-shrink: 0; 
+  padding: 8px 12px; 
+} 
+ 
+.canvas-stage { 
+  flex: 1 1 auto; 
+  min-height: 0; /* Critical: lets canvas shrink on smaller phone screens */ 
+  width: 100%; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  padding: 6px; 
+  overflow: hidden; 
+} 
+ 
+#arcade-canvas { 
+  width: auto; 
+  height: auto; 
+  max-width: 100%; 
+  max-height: 100%; 
+  aspect-ratio: 2 / 3; 
+  display: block; 
+} 
+ 
+.game-controls-bar { 
+  flex-shrink: 0; 
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); 
+  min-height: 48px; 
+} 
+ 
+/* ============================================================================ 
+   ACCESSIBILITY: LARGER MOBILE TEXT & HIGHER CONTRAST 
+   ============================================================================ */ 
+:root { 
+  --text-muted: #e8dce0; /* Brighter contrast against dark backgrounds */ 
+} 
+ 
+html { 
+  font-size: 17px; /* Scales all rem typography up cleanly */ 
+} 
+ 
+/* Welcome Screen */ 
+.dept-badge { 
+  font-size: 0.85rem; 
+} 
+ 
+.marquee-box h1 { 
+  font-size: 1.75rem; 
+} 
+ 
+.welcome-subtitle, 
+.welcome-feature-tag { 
+  font-size: 1rem; 
+  line-height: 1.55; 
+} 
+ 
+/* Header & Navigation */ 
+.brand-title { 
+  font-size: 1rem; 
+} 
+ 
+.brand-sub { 
+  font-size: 0.82rem; 
+} 
+ 
+.ticket-pill { 
+  font-size: 0.95rem; 
+  padding: 6px 12px; 
+} 
+ 
+.icon-btn { 
+  width: 40px; 
+  height: 40px; 
+  font-size: 1.1rem; 
+} 
+ 
+.bottom-nav { 
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); 
+} 
+ 
+.nav-btn { 
+  font-size: 0.85rem; 
+  gap: 3px; 
+} 
+ 
+.nav-btn .nav-icon { 
+  font-size: 1.45rem; 
+} 
+ 
+/* Section Headers & Spotlight */ 
+.section-header { 
+  flex-direction: column; 
+  gap: 2px; 
+} 
+ 
+.section-header h3 { 
+  font-size: 1.18rem; 
+} 
+ 
+.section-hint { 
+  font-size: 0.88rem; 
+} 
+ 
+.spotlight-badge { 
+  font-size: 0.8rem; 
+  line-height: 1.35; 
+} 
+ 
+.spotlight-card p { 
+  font-size: 0.98rem; 
+  line-height: 1.5; 
+} 
+ 
+/* Theater Directory & Posters */ 
+.theater-name { 
+  font-size: 0.86rem; 
+} 
+ 
+.theater-movie { 
+  font-size: 1.08rem; 
+} 
+ 
+.now-pill { 
+  font-size: 0.78rem; 
+  padding: 5px 10px; 
+} 
+ 
+.poster-title { 
+  font-size: 0.98rem; 
+} 
+ 
+.poster-footer { 
+  font-size: 0.82rem; 
+  padding: 8px 10px; 
+} 
+ 
+/* Arcade Cards, Photo Booth & Prizes */ 
+.cabinet-movie-tag { 
+  font-size: 0.84rem; 
+} 
+ 
+.cabinet-card h4 { 
+  font-size: 1.18rem; 
+} 
+ 
+.cabinet-card p, 
+.concession-body p, 
+.pb-camera-off { 
+  font-size: 0.96rem; 
+  line-height: 1.5; 
+} 
+ 
+.best-score-badge { 
+  font-size: 0.82rem; 
+  padding: 3px 10px; 
+} 
+ 
+.prize-name { 
+  font-size: 0.98rem; 
+} 
+ 
+.prize-movie { 
+  font-size: 0.84rem; 
+} 
+ 
+.pb-theme-btn { 
+  font-size: 0.86rem; 
+  padding: 11px 6px; 
+} 
+ 
+/* Larger, Easier-to-Tap Buttons */ 
+.btn-gold-lg { 
+  font-size: 1.08rem; 
+  min-height: 48px; 
+  padding: 14px 16px; 
+} 
+ 
+.btn-secondary, 
+.btn-accent { 
+  font-size: 0.94rem; 
+  min-height: 44px; 
+  padding: 11px 12px; 
+} 
+ 
+/* Poster Popup Modal & Toasts */ 
+.modal-theater-tag { 
+  font-size: 0.88rem; 
+} 
+ 
+.modal-card blockquote { 
+  font-size: 1.04rem; 
+  line-height: 1.55; 
+} 
+ 
+.toast { 
+  font-size: 0.95rem; 
+  padding: 12px 18px; 
+  white-space: normal; 
+  text-align: center; 
+  max-width: 90vw; 
+} 
+
+/* ============================================================================ 
+   INTERACTIVE PRIZES & PURCHASABLE THEATER THEMES 
+   ============================================================================ */ 
+body[data-theme="polar"] { 
+  --bg-dark: #060e20; 
+  --bg-velvet: #0f1f40; 
+  --card-bg: #11203d; 
+  --crimson: #1d4ed8; 
+  --crimson-bright: #3b82f6; 
+  --gold: #f5c542; 
+  --gold-soft: #ffe58f; 
+  --border-gold: rgba(168, 220, 255, 0.42); 
+  background: radial-gradient(circle at top, #132c59 0%, #060e20 75%); 
+} 
+ 
+body[data-theme="frosty"] { 
+  --bg-dark: #071929; 
+  --bg-velvet: #0e2d47; 
+  --card-bg: #102a42; 
+  --crimson: #0284c7; 
+  --crimson-bright: #38bdf8; 
+  --gold: #7dd3fc; 
+  --gold-soft: #e0f2fe; 
+  --border-gold: rgba(125, 211, 252, 0.45); 
+  background: radial-gradient(circle at top, #134166 0%, #071929 75%); 
+} 
+ 
+body[data-theme="elf"] { 
+  --bg-dark: #071b10; 
+  --bg-velvet: #103620; 
+  --card-bg: #112e1d; 
+  --crimson: #c53030; 
+  --crimson-bright: #e53e3e; 
+  --gold: #f6c945; 
+  --gold-soft: #fef08a; 
+  --border-gold: rgba(246, 201, 69, 0.42); 
+  background: radial-gradient(circle at top, #164e2e 0%, #071b10 75%); 
+} 
+ 
+body[data-theme="griswold"] { 
+  --bg-dark: #090614; 
+  --bg-velvet: #180c2e; 
+  --card-bg: #171029; 
+  --crimson: #d91e5b; 
+  --crimson-bright: #ff2e63; 
+  --gold: #00f5d4; 
+  --gold-soft: #fee440; 
+  --border-gold: rgba(0, 245, 212, 0.48); 
+  background: radial-gradient(circle at top, #28104a 0%, #090614 75%); 
+} 
+ 
+body[data-theme="griswold"] .top-bar, 
+body[data-theme="griswold"] .bottom-nav { 
+  border-color: #fee440; 
+  box-shadow: 0 0 18px rgba(254, 228, 64, 0.25); 
+} 
+ 
+/* Theme Shop Grid */ 
+.theme-shop-grid { 
+  display: grid; 
+  grid-template-columns: repeat(2, 1fr); 
+  gap: 10px; 
+  margin-bottom: 12px; 
+} 
+ 
+.theme-card { 
+  background: var(--card-bg); 
+  border: 2px solid var(--border-gold); 
+  border-radius: 12px; 
+  padding: 12px 10px; 
+  text-align: center; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 6px; 
+} 
+ 
+.theme-card.active-theme { 
+  border-color: #6ee7b7; 
+  box-shadow: 0 0 14px rgba(110, 231, 183, 0.25); 
+} 
+ 
+.theme-swatches { 
+  display: flex; 
+  justify-content: center; 
+  gap: 6px; 
+  margin-bottom: 2px; 
+} 
+ 
+.theme-dot { 
+  width: 18px; 
+  height: 18px; 
+  border-radius: 50%; 
+  border: 1px solid rgba(255, 255, 255, 0.4); 
+} 
+ 
+/* Interactive Prize Toybox Modal */ 
+.toy-modal-card { 
+  max-width: 420px; 
+  max-height: 90dvh; 
+  overflow-y: auto; 
+  padding: 18px; 
+} 
+ 
+.toy-canvas-wrap { 
+  display: flex; 
+  justify-content: center; 
+  margin: 10px 0 12px; 
+} 
+ 
+#toy-canvas { 
+  width: 100%; 
+  max-width: 300px; 
+  height: auto; 
+  border-radius: 14px; 
+  border: 2px solid var(--border-gold); 
+  background: #0b1326; 
+} 
+ 
+.toy-sub-label { 
+  font-size: 0.78rem; 
+  font-weight: 800; 
+  color: var(--gold); 
+  text-transform: uppercase; 
+  margin: 10px 0 6px; 
+  text-align: left; 
+} 
+ 
+.toy-chip-grid { 
+  display: grid; 
+  grid-template-columns: repeat(2, 1fr); 
+  gap: 6px; 
+} 
+ 
+.toy-chip { 
+  padding: 8px 6px; 
+  border-radius: 9px; 
+  border: 1px solid var(--border-gold); 
+  background: rgba(255, 255, 255, 0.06); 
+  color: var(--text-main); 
+  font-size: 0.8rem; 
+  font-weight: 700; 
+  cursor: pointer; 
+} 
+ 
+.toy-chip.active { 
+  background: rgba(245, 197, 66, 0.24); 
+  border-color: var(--gold); 
+  color: var(--gold-soft); 
+} 
+ 
+.toy-stage-box { 
+  background: rgba(0, 0, 0, 0.32); 
+  border: 1px solid var(--border-gold); 
+  border-radius: 14px; 
+  padding: 18px 12px; 
+  margin: 10px 0 14px; 
+  min-height: 170px; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px; 
+} 
+ 
+.toy-big-icon { 
+  font-size: 4.2rem; 
+  transition: transform 0.15s ease; 
+  user-select: none; 
+} 
+ 
+.toy-input { 
+  width: 100%; 
+  padding: 11px 12px; 
+  border-radius: 10px; 
+  border: 1px solid var(--gold); 
+  background: rgba(0, 0, 0, 0.45); 
+  color: #fff; 
+  font-size: 1rem; 
+  text-align: center; 
+  margin-bottom: 8px; 
+} 
+
+.play-pill-btn { 
+  background: linear-gradient(135deg, var(--gold), #d99b1e); 
+  color: #1f0e06; 
+  border: 1px solid var(--gold-soft); 
+  font-weight: 800; 
+  padding: 7px 12px; 
+  cursor: pointer; 
+} 
+ 
+.play-pill-btn:active { 
+  transform: scale(0.96); 
+} 
