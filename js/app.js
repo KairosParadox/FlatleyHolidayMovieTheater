@@ -255,7 +255,7 @@ const MOVIES = [
 
 // Verified official YouTube trailer / preview IDs for in-app iframe playback
 const TRAILER_IDS = {
-  frosty: "Q49o_VQg8C4",        // Frosty the Snowman (Classic Holiday Preview)
+  frosty: "qWBpN9Kb5O4",        // Frosty the Snowman (1969) Official Preview - Universal Pictures
   diehard: "2TQ-pOvI6Xo",       // Die Hard (1988) Official Trailer
   rudolph: "lZfM8-w2p3w",       // Rudolph the Red-Nosed Reindeer (1964) Official Trailer
   charliebrown: "LCz4FNe_S1U",  // A Charlie Brown Christmas (Apple TV Official Clip)
