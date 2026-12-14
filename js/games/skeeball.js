@@ -146,11 +146,11 @@
       api.controlsEl.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button id="sb-left-btn" class="\${leftActive}" style="padding:10px;">\${SB.leftHand} Left-Handed</button>
-            <button id="sb-right-btn" class="\${rightActive}" style="padding:10px;">Right-Handed \${SB.rightHand}</button>
+            <button id="sb-left-btn" class="${leftActive}" style="padding:10px;">${SB.leftHand} Left-Handed</button>
+            <button id="sb-right-btn" class="${rightActive}" style="padding:10px;">Right-Handed ${SB.rightHand}</button>
           </div>
           <button id="sb-start-btn" class="btn-gold-lg" style="padding:12px;">
-            \${SB.train} All Aboard \${SB.emDash} Start (9 Balls)
+            ${SB.train} All Aboard ${SB.emDash} Start (9 Balls)
           </button>
         </div>
       `;
@@ -177,7 +177,7 @@
     api.controlsEl.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:360px;gap:10px;">
         <span style="font-size:0.82rem;color:#ffe58f;font-weight:700;">
-          \${SB.snow} Balls left: \${ballsLeft}
+          ${SB.snow} Balls left: ${ballsLeft}
         </span>
         <button id="sb-swap-hand" class="btn-secondary" style="padding:7px 12px;font-size:0.78rem;">
           ${handLabel} (Switch)
@@ -729,3 +729,138 @@
         ctx.strokeRect(barX, barY, 12, barH);
       }
     }
+
+    // Draw Snowball
+    if (ball) {
+      const depthScale = 0.82 + (ball.y / H) * 0.24;
+      const airScale = 1 + ball.z * 0.009;
+      const drawR = ball.r * depthScale * airScale;
+      const drawY = ball.y - ball.z * 1.15;
+
+      if (ball.z > 1) {
+        ctx.beginPath();
+        ctx.ellipse(
+          ball.x,
+          ball.y + 4,
+          ball.r * depthScale * 0.9,
+          ball.r * depthScale * 0.5,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.fill();
+      }
+
+      const grad = ctx.createRadialGradient(
+        ball.x - drawR * 0.3,
+        drawY - drawR * 0.3,
+        2,
+        ball.x,
+        drawY,
+        drawR
+      );
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(1, ball.state === "gutter" ? "#5c6f8a" : "#9bd4ff");
+
+      ctx.beginPath();
+      ctx.arc(ball.x, drawY, drawR, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = ball.state === "gutter" ? "#3b495e" : "#e3f3ff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Floating score popups
+    popups.forEach((p) => {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.gold ? "#f5c542" : "#e3f3ff";
+      ctx.font = p.gold ? "900 24px sans-serif" : "800 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    });
+
+    // Start Setup Overlay Card
+    if (gameState === "setup") {
+      ctx.fillStyle = "rgba(8, 16, 36, 0.9)";
+      ctx.fillRect(32, 178, W - 64, 174);
+      ctx.strokeStyle = "#f5c542";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 178, W - 64, 174);
+
+      ctx.fillStyle = "#f5c542";
+      ctx.font = "900 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${SB.train} THE POLAR EXPRESS`, W / 2, 214);
+
+      ctx.fillStyle = "#a8dcff";
+      ctx.font = "700 13px sans-serif";
+      const stanceText =
+        handedness === "right"
+          ? `Stance: Right-Handed (Angled Left ${SB.arrowNW})`
+          : `Stance: Left-Handed (Angled Right ${SB.arrowNE})`;
+      ctx.fillText(stanceText, W / 2, 252);
+
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = "600 12px sans-serif";
+      ctx.fillText("Pick your hand below, then tap ALL ABOARD!", W / 2, 290);
+      ctx.fillText("Swipe up the tracks to punch Golden Tickets.", W / 2, 314);
+    }
+
+    // Game Over Overlay Card
+    if (gameState === "gameover") {
+      ctx.fillStyle = "rgba(8, 16, 36, 0.92)";
+      ctx.fillRect(36, 195, W - 72, 165);
+      ctx.strokeStyle = "#f5c542";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(36, 195, W - 72, 165);
+
+      ctx.fillStyle = "#f5c542";
+      ctx.font = "900 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${SB.ticket} BELIEVE! ALL ABOARD!`, W / 2, 240);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 18px sans-serif";
+      ctx.fillText(`Final Score: ${score}`, W / 2, 280);
+
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "700 15px sans-serif";
+      ctx.fillText(`Earned +${Math.max(15, Math.floor(score / 4))} Golden Tickets!`, W / 2, 318);
+    }
+  }
+
+  function loop() {
+    update();
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.FlatleyArcade.register("skeeball", {
+    init(canvasEl, gameApi) {
+      canvas = canvasEl;
+      ctx = canvas.getContext("2d");
+      api = gameApi;
+
+      handlers.down = onPointerDown;
+      handlers.move = onPointerMove;
+      handlers.up = onPointerUp;
+
+      canvas.addEventListener("pointerdown", handlers.down);
+      window.addEventListener("pointermove", handlers.move);
+      window.addEventListener("pointerup", handlers.up);
+
+      enterSetup();
+      rafId = requestAnimationFrame(loop);
+    },
+    destroy() {
+      cancelAnimationFrame(rafId);
+      if (canvas) canvas.removeEventListener("pointerdown", handlers.down);
+      window.removeEventListener("pointermove", handlers.move);
+      window.removeEventListener("pointerup", handlers.up);
+    },
+  });
+})();
