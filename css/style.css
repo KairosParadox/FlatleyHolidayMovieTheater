@@ -2021,3 +2021,15 @@ body[data-theme="griswold"] .bottom-nav {
 .tab-panel > .section-header:first-child {
   margin-top: 2px;
 }
+
+/* ============================================================================
+   GAME-MODE PERFORMANCE BOOST (Pauses Lobby & Snow While Playing)
+   ============================================================================ */
+body.in-game #snow-layer,
+body.in-game #app-shell {
+  display: none !important;
+}
+
+body.in-game .snowflake {
+  animation-play-state: paused !important;
+}
