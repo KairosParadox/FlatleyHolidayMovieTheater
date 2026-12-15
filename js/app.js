@@ -1010,4 +1010,76 @@ document.addEventListener("DOMContentLoaded", () => {
     SoundFX.click();
     window.FlatleyArcade.stop();
   });
+	
+  // Universal Offline Pack Downloader (Caches all code + loaded poster photos)
+  const offlineBtn = document.getElementById("offline-download-btn");
+  if (offlineBtn) {
+    const OFFLINE_CACHE = "flatley-theater-offline-v1";
+    const CORE_FILES = [
+      "./",
+      "./index.html",
+      "./css/style.css",
+      "./js/app.js",
+      "./js/prizes.js",
+      "./js/photobooth.js",
+      "./js/games/skeeball.js",
+      "./js/games/claw.js",
+      "./js/games/homealone.js",
+      "./js/games/diehard.js",
+      "./js/games/mora.js",
+      "./js/games/elfsleigh.js",
+    ];
+
+    if (localStorage.getItem("flatley_offline_ready") === "1") {
+      offlineBtn.textContent = "\u2713 Ready for Offline Play (Tap to Refresh)";
+      offlineBtn.style.borderColor = "#6ee7b7";
+      offlineBtn.style.color = "#6ee7b7";
+    }
+
+    offlineBtn.addEventListener("click", async () => {
+      SoundFX.click();
+
+      if (!("caches" in window) || !("serviceWorker" in navigator)) {
+        showToast("Offline download requires HTTPS (GitHub Pages).");
+        return;
+      }
+
+      offlineBtn.disabled = true;
+      offlineBtn.textContent = "\u23F3 Saving app & posters for offline...";
+
+      try {
+        // Ensure service worker is registered
+        await navigator.serviceWorker.register("./sw.js");
+
+        // Combine core files + all verified poster images in ./assets/
+        const posterUrls = Array.from(verifiedPhotos.values());
+        const allUrls = [...new Set([...CORE_FILES, ...posterUrls])];
+
+        const cache = await caches.open(OFFLINE_CACHE);
+        let saved = 0;
+
+        for (const url of allUrls) {
+          try {
+            const res = await fetch(url, { cache: "reload" });
+            if (res && res.ok) {
+              await cache.put(url, res);
+              saved++;
+              offlineBtn.textContent = `\u23F3 Saving offline (${saved}/${allUrls.length})...`;
+            }
+          } catch (_) {}
+        }
+
+        localStorage.setItem("flatley_offline_ready", "1");
+        offlineBtn.textContent = `\u2713 Ready for Offline Play (${saved} files saved)`;
+        offlineBtn.style.borderColor = "#6ee7b7";
+        offlineBtn.style.color = "#6ee7b7";
+        SoundFX.ticket();
+        showToast("\u2713 Saved! Games, Passport & Photo Booth now work offline!");
+      } catch (err) {
+        offlineBtn.textContent = "\u2B07\uFE0F Download Failed — Tap to Retry";
+      } finally {
+        offlineBtn.disabled = false;
+      }
+    });
+  }	
 });
