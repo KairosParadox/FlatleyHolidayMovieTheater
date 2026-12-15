@@ -1581,3 +1581,28 @@ body[data-theme="griswold"] .bottom-nav {
   padding: 10px 8px;
 }
 
+/* ============================================================================
+   PHOTO BOOTH STEP-BY-STEP GUIDE CARD
+   ============================================================================ */
+.pb-guide-box {
+  background: rgba(245, 197, 66, 0.1);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+.pb-guide-box strong {
+  color: var(--gold-soft);
+}
+
+.pb-step-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
