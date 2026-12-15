@@ -210,14 +210,14 @@ const SoundFX = {
       const dur = beats * beat;
       const t0 = startBase + offset;
 
-      // Soft warm bell tone (fundamental + gentle octave shimmer)
+      // Main warm bell tone (boosted loudness)
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, t0);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq * 1.5, t0); // Brighter register so phone speakers project clearly
 
       gain.gain.setValueAtTime(0.001, t0);
-      gain.gain.linearRampToValueAtTime(0.14, t0 + 0.03);
+      gain.gain.linearRampToValueAtTime(0.26, t0 + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur * 0.96);
 
       osc.connect(gain);
@@ -226,6 +226,20 @@ const SoundFX = {
       osc.stop(t0 + dur);
       this._songNodes.push(osc);
 
+      // Gentle upper bell shimmer
+      const shimmer = this.ctx.createOscillator();
+      const sGain = this.ctx.createGain();
+      shimmer.type = "sine";
+      shimmer.frequency.setValueAtTime(freq * 3, t0);
+      sGain.gain.setValueAtTime(0.001, t0);
+      sGain.gain.linearRampToValueAtTime(0.07, t0 + 0.02);
+      sGain.gain.exponentialRampToValueAtTime(0.001, t0 + Math.min(0.28, dur * 0.6));
+      shimmer.connect(sGain);
+      sGain.connect(this.ctx.destination);
+      shimmer.start(t0);
+      shimmer.stop(t0 + dur);
+      this._songNodes.push(shimmer);
+
       offset += dur;
     });
 
@@ -233,9 +247,9 @@ const SoundFX = {
       this._songNodes = [];
     }, offset * 1000 + 200);
     return true;
-  },	
+  },
 };
-
+	 
 // 3. ALL 10 MOVIES & NAMED THEATERS
 const MOVIES = [
   {
