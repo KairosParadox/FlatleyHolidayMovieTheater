@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" /> 
   <title>Flatley Holiday Movie Theater | CNATRA HQ N7</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#b81d24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flatley Theater" />
+  <link rel="apple-touch-icon" href="./assets/joyeuxnoel.jpg" />	
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
@@ -41,6 +47,9 @@
           <span class="tile-icon">&#127871;</span>
           <span>Prizes &amp; Themes</span>
         </button>
+        <button id="offline-download-btn" type="button" class="btn-ghost-sm" style="width:100%;margin-top:10px;padding:10px;">
+          &#11015;&#65039; Download for Offline Play (Hallways)
+        </button>		  
       </div>
     </div>
   </section>
@@ -218,5 +227,12 @@
   <script src="./js/games/diehard.js" charset="UTF-8"></script>
   <script src="./js/games/mora.js" charset="UTF-8"></script>
   <script src="./js/games/elfsleigh.js" charset="UTF-8"></script>	
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
