@@ -10,6 +10,11 @@
     frosty: "\u26C4",
     snow: "\u2744\uFE0F",
     tree: "\u{1F384}",
+    pine: "\u{1F332}",
+    candy: "\u{1F36C}",
+    train: "\u{1F682}",
+    cookie: "\u{1F36A}",
+    bulb: "\u{1F4A1}",
     camera: "\u{1F4F8}",
     camBtn: "\u{1F4F7}",
     film: "\u{1F39E}\uFE0F",
@@ -49,6 +54,51 @@
       text: "#ffe58f",
       subtext: "#ffd6d9",
       decor: PB_ICONS.tree,
+    },
+    peppermint: {
+      name: "Candy Cane",
+      bg: "#a61420",
+      border: "#ffffff",
+      sprocket: "#ffffff",
+      text: "#ffffff",
+      subtext: "#ffd9dc",
+      decor: PB_ICONS.candy,
+    },
+    evergreen: {
+      name: "North Pole Pine",
+      bg: "#0e3820",
+      border: "#f5c542",
+      sprocket: "#dcfce7",
+      text: "#ffe58f",
+      subtext: "#bbf7d0",
+      decor: PB_ICONS.pine,
+    },
+    polar: {
+      name: "Polar Midnight",
+      bg: "#08142e",
+      border: "#f5c542",
+      sprocket: "#cfe8ff",
+      text: "#ffe58f",
+      subtext: "#9bd4ff",
+      decor: PB_ICONS.train,
+    },
+    gingerbread: {
+      name: "Gingerbread",
+      bg: "#4a2713",
+      border: "#fff4e0",
+      sprocket: "#fde6c4",
+      text: "#fff4e0",
+      subtext: "#f7c98b",
+      decor: PB_ICONS.cookie,
+    },
+    griswold: {
+      name: "25,000 Lights",
+      bg: "#1b0d36",
+      border: "#00f5d4",
+      sprocket: "#fee440",
+      text: "#fee440",
+      subtext: "#7ef9e8",
+      decor: PB_ICONS.bulb,
     },
   };
 
@@ -130,12 +180,17 @@
 
         <div style="width:100%;">
           <div class="pb-step-label" style="text-align:center;margin-bottom:6px;">
-            ${PB_ICONS.palette} Tap to Switch Photo Reel Skin
+            ${PB_ICONS.palette} Swipe &amp; Tap to Switch Photo Reel Skin
           </div>
           <div class="pb-theme-bar">
             <button class="pb-theme-btn active" data-theme="cinema">${PB_ICONS.cinema} 35mm Classic</button>
             <button class="pb-theme-btn" data-theme="frosty">${PB_ICONS.frosty} Frosty Snow</button>
             <button class="pb-theme-btn" data-theme="holiday">${PB_ICONS.tree} Holiday Gold</button>
+            <button class="pb-theme-btn" data-theme="peppermint">${PB_ICONS.candy} Candy Cane</button>
+            <button class="pb-theme-btn" data-theme="evergreen">${PB_ICONS.pine} North Pole Pine</button>
+            <button class="pb-theme-btn" data-theme="polar">${PB_ICONS.train} Polar Midnight</button>
+            <button class="pb-theme-btn" data-theme="gingerbread">${PB_ICONS.cookie} Gingerbread</button>
+            <button class="pb-theme-btn" data-theme="griswold">${PB_ICONS.bulb} 25,000 Lights</button>
           </div>
         </div>
 
