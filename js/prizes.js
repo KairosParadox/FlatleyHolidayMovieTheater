@@ -75,6 +75,108 @@
     { id: "candy", label: `${IC.candy} Peppermints`, cost: 40 }, 
     { id: "stars", label: `${IC.star} Stars`, cost: 40 }, 
   ]; 
+	
+  const BELL_SONGS = [
+    {
+      id: "jingle",
+      label: `${IC.bell} Jingle Bells`,
+      cost: 0,
+      beatMs: 220,
+      notes: [
+        [659, 1], [659, 1], [659, 2],
+        [659, 1], [659, 1], [659, 2],
+        [659, 1], [784, 1], [523, 1.5], [587, 0.5], [659, 3.5],
+        [698, 1], [698, 1], [698, 1.5], [698, 0.5],
+        [698, 1], [659, 1], [659, 1], [659, 0.5], [659, 0.5],
+        [659, 1], [587, 1], [587, 1], [659, 1], [587, 2], [784, 2.5],
+      ],
+    },
+    {
+      id: "tannenbaum",
+      label: `${IC.tree} O Christmas Tree`,
+      cost: 40,
+      beatMs: 270,
+      notes: [
+        // "O Christmas tree, O Christmas tree, how lovely are thy branches"
+        [523, 1], [698, 0.75], [698, 0.25], [698, 2],
+        [784, 1], [880, 0.75], [880, 0.25], [880, 1.5],
+        [880, 0.5], [784, 1], [880, 1], [932, 1],
+        [659, 1], [784, 1], [698, 2],
+        // "Not only green when summer's here, but also when 'tis cold and drear"
+        [1046, 0.5], [1046, 0.5], [880, 1], [1175, 1.5], [1046, 0.5],
+        [1046, 0.5], [932, 0.5], [932, 2],
+        [932, 0.5], [932, 0.5], [784, 1], [1046, 1.5], [932, 0.5],
+        [932, 0.5], [880, 0.5], [880, 2],
+        // "O Christmas tree, O Christmas tree, how lovely are thy branches!"
+        [523, 1], [698, 0.75], [698, 0.25], [698, 2],
+        [784, 1], [880, 0.75], [880, 0.25], [880, 1.5],
+        [880, 0.5], [784, 1], [880, 1], [932, 1],
+        [659, 1], [784, 1], [698, 2.5],
+      ],
+    },
+    {
+      id: "wish",
+      label: `${IC.sparkle} We Wish You`,
+      cost: 40,
+      beatMs: 245,
+      notes: [
+        [523, 1], [698, 1], [698, 0.5], [784, 0.5], [698, 0.5], [659, 0.5], [587, 1], [587, 1],
+        [587, 1], [784, 1], [784, 0.5], [880, 0.5], [784, 0.5], [698, 0.5], [659, 1], [523, 1],
+        [523, 1], [880, 1], [880, 0.5], [932, 0.5], [880, 0.5], [784, 0.5], [698, 1], [587, 1],
+        [523, 0.5], [523, 0.5], [587, 1], [784, 1], [659, 1], [698, 2.5],
+      ],
+    },
+    {
+      id: "joy",
+      label: `${IC.star} Joy to the World`,
+      cost: 50,
+      beatMs: 250,
+      notes: [
+        // "Joy to the world, the Lord is come!"
+        [1046, 1], [988, 0.75], [880, 0.25], [784, 1.5],
+        [698, 0.5], [659, 1], [587, 1], [523, 1.5],
+        // "Let earth receive her King!"
+        [784, 0.5], [880, 1.5], [880, 0.5], [988, 1.5], [988, 0.5], [1046, 2],
+        // "Let every heart prepare Him room,"
+        [1046, 0.5], [1046, 0.5], [988, 0.5], [880, 0.5], [784, 0.75], [698, 0.25], [659, 1],
+        [1046, 0.5], [1046, 0.5], [988, 0.5], [880, 0.5], [784, 0.75], [698, 0.25], [659, 1],
+        // "And heaven and nature sing, and heaven and nature sing,"
+        [659, 0.5], [659, 0.5], [659, 0.5], [659, 0.5], [659, 0.5], [698, 0.5], [784, 1.5],
+        [698, 0.25], [659, 0.25], [587, 0.5], [587, 0.5], [587, 0.5], [587, 0.5], [659, 0.5], [698, 1.5],
+        // "And heaven, and heaven and nature sing!"
+        [659, 0.5], [587, 0.5], [523, 1], [1046, 1], [880, 1],
+        [784, 0.75], [698, 0.25], [659, 1], [587, 1], [523, 2.5],
+      ],
+    },
+    {
+      id: "deck",
+      label: `${IC.snow} Deck the Halls`,
+      cost: 50,
+      beatMs: 225,
+      notes: [
+        // "Deck the halls with boughs of holly, fa la la la la, la la la la"
+        [784, 1.5], [698, 0.5], [659, 1], [587, 1],
+        [523, 1], [587, 1], [659, 1], [523, 1],
+        [587, 0.5], [659, 0.5], [698, 0.5], [587, 0.5],
+        [659, 1.5], [587, 0.5], [523, 1], [494, 1], [523, 2],
+        // "'Tis the season to be jolly, fa la la la la, la la la la"
+        [784, 1.5], [698, 0.5], [659, 1], [587, 1],
+        [523, 1], [587, 1], [659, 1], [523, 1],
+        [587, 0.5], [659, 0.5], [698, 0.5], [587, 0.5],
+        [659, 1.5], [587, 0.5], [523, 1], [494, 1], [523, 2],
+        // "Don we now our gay apparel, fa la la, la la la, la la la!"
+        [587, 1.5], [659, 0.5], [698, 1], [587, 1],
+        [659, 1.5], [698, 0.5], [784, 1], [587, 1],
+        [659, 0.5], [740, 0.5], [784, 1], [880, 0.5], [988, 0.5], [1046, 1],
+        [988, 1], [880, 1], [784, 2],
+        // "Troll the ancient Yuletide carol, fa la la la la, la la la la!"
+        [784, 1.5], [698, 0.5], [659, 1], [587, 1],
+        [523, 1], [587, 1], [659, 1], [523, 1],
+        [880, 0.5], [880, 0.5], [880, 0.5], [880, 0.5],
+        [784, 1.5], [698, 0.5], [659, 1], [587, 1], [523, 2.5],
+      ],
+    },
+  ];
  
   const PrizeStore = { 
     activeTheme: "classic", 
@@ -83,6 +185,8 @@
     globeParticles: ["snow"], 
     activeScene: "santa", 
     activeParticle: "snow", 
+    bellSongs: ["jingle"],
+    activeBellSong: "jingle",	  
  
     load() { 
       try { 
@@ -542,79 +646,176 @@
   /* ========================================================================== 
      TOY 2: CLARENCE'S SILVER BELL (Physics Swinging Bell + Rising Angel Wings) 
      ========================================================================== */ 
-  function buildBellToy(body) { 
-    body.innerHTML = ` 
-      <div class="toy-canvas-wrap"><canvas id="toy-canvas" width="300" height="240"></canvas></div> 
-      <button id="ring-bell-btn" class="btn-gold-lg">${IC.bell} Ring Clarence's Bell (Jingle Bells!)</button> 
-    `; 
-    const canvas = document.getElementById("toy-canvas"); 
-    const ctx = canvas.getContext("2d"); 
-    const notes = [659, 659, 659, 659, 659, 659, 659, 784, 523, 587, 659, 698, 698, 698, 698, 698, 659, 659, 659, 587, 587, 659, 587, 784]; 
-    let step = 0, angle = 0, angVel = 0, wings = [], rafId = null; 
- 
-    function ring() { 
-      const freq = notes[step % notes.length]; 
-      step++; 
-      if (sfx()) sfx().tone(freq, 0.34, "sine", 0.16); 
-      angVel = (step % 2 === 0 ? 1 : -1) * 0.24; 
-      wings.push({ x: 150 + (Math.random() - 0.5) * 90, y: 150, vy: -1.4 - Math.random(), alpha: 1 }); 
-    } 
- 
-    document.getElementById("ring-bell-btn").addEventListener("click", ring); 
-    canvas.addEventListener("pointerdown", ring); 
- 
-    function draw() { 
-      ctx.clearRect(0, 0, 300, 240); 
-      const bg = ctx.createLinearGradient(0, 0, 0, 240); 
-      bg.addColorStop(0, "#0b142c"); bg.addColorStop(1, "#1e2948"); 
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 300, 240); 
- 
-      // Pendulum spring physics 
-      angVel += -angle * 0.08; 
-      angVel *= 0.92; 
-      angle += angVel; 
- 
-      // Floating angel wings & sparkles 
-      wings.forEach((w) => { 
-        w.y += w.vy; w.alpha -= 0.012; 
-        ctx.save(); ctx.globalAlpha = Math.max(0, w.alpha); 
-        ctx.font = "24px sans-serif"; ctx.textAlign = "center"; 
-        ctx.fillText(`${IC.sparkle}${IC.angel}${IC.sparkle}`, w.x, w.y); 
-        ctx.restore(); 
-      }); 
-      wings = wings.filter((w) => w.alpha > 0); 
- 
-      // Ribbon & Swinging Silver Bell 
-      ctx.save(); 
-      ctx.translate(150, 32); 
-      ctx.rotate(angle); 
-      ctx.strokeStyle = "#e62e36"; ctx.lineWidth = 6; 
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 42); ctx.stroke(); 
- 
-      const bellGrad = ctx.createLinearGradient(-44, 40, 44, 140); 
-      bellGrad.addColorStop(0, "#f8fafc"); bellGrad.addColorStop(0.5, "#cbd5e1"); bellGrad.addColorStop(1, "#94a3b8"); 
-      ctx.fillStyle = bellGrad; 
-      ctx.beginPath(); 
-      ctx.moveTo(-18, 44); 
-      ctx.quadraticCurveTo(-48, 70, -52, 128); 
-      ctx.lineTo(52, 128); 
-      ctx.quadraticCurveTo(48, 70, 18, 44); 
-      ctx.closePath(); 
-      ctx.fill(); 
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke(); 
- 
-      // Clapper 
-      ctx.fillStyle = "#f5c542"; 
-      ctx.beginPath(); ctx.arc(angle * 28, 134, 11, 0, Math.PI * 2); ctx.fill(); 
-      ctx.restore(); 
- 
-      ctx.fillStyle = "#ffe58f"; ctx.font = "800 12px sans-serif"; ctx.textAlign = "center"; 
-      ctx.fillText(`Angels Winged: ${step}`, 150, 224); 
-      rafId = requestAnimationFrame(draw); 
-    } 
-    rafId = requestAnimationFrame(draw); 
-    activeCleanup = () => cancelAnimationFrame(rafId); 
-  } 
+  function buildBellToy(body) {
+    body.innerHTML = `
+      <div class="toy-canvas-wrap"><canvas id="toy-canvas" width="300" height="225"></canvas></div>
+      <div class="pb-actions" style="margin-bottom:8px;">
+        <button id="ring-bell-btn" class="btn-gold-lg">${IC.bell} Ring Note</button>
+        <button id="auto-bell-btn" class="btn-secondary">\u25B6 Auto-Play</button>
+      </div>
+      <div class="toy-sub-label">Unlockable Holiday Songs</div>
+      <div id="bell-song-chips" class="toy-chip-grid"></div>
+    `;
+    const canvas = document.getElementById("toy-canvas");
+    const ctx = canvas.getContext("2d");
+
+    if (!Array.isArray(PrizeStore.bellSongs)) PrizeStore.bellSongs = ["jingle"];
+    if (!PrizeStore.activeBellSong) PrizeStore.activeBellSong = "jingle";
+
+    let step = 0, angle = 0, angVel = 0, wings = [], rafId = null, autoTimer = null;
+
+    function getActiveSong() {
+      return BELL_SONGS.find((s) => s.id === PrizeStore.activeBellSong) || BELL_SONGS[0];
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+      const autoBtn = document.getElementById("auto-bell-btn");
+      if (autoBtn) autoBtn.textContent = "\u25B6 Auto-Play";
+    }
+
+    function ring() {
+      const song = getActiveSong();
+      const [freq, beats] = song.notes[step % song.notes.length];
+      const durSec = Math.max(0.18, (beats * song.beatMs) / 1000 * 0.95);
+      step++;
+      if (sfx()) sfx().tone(freq, durSec, "triangle", 0.24);
+      angVel = (step % 2 === 0 ? 1 : -1) * 0.24;
+      wings.push({ x: 150 + (Math.random() - 0.5) * 90, y: 145, vy: -1.4 - Math.random(), alpha: 1 });
+      return beats * song.beatMs;
+    }
+
+    function renderSongChips() {
+      const wrap = document.getElementById("bell-song-chips");
+      wrap.innerHTML = BELL_SONGS.map((s) => {
+        const owned = PrizeStore.bellSongs.includes(s.id);
+        const active = PrizeStore.activeBellSong === s.id;
+        return `
+          <button class="toy-chip ${active ? "active" : ""}" data-song="${s.id}">
+            ${owned ? s.label : `${IC.lock} ${s.label} (${s.cost}${IC.ticket})`}
+          </button>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          const song = BELL_SONGS.find((x) => x.id === b.dataset.song);
+          if (!song) return;
+
+          if (PrizeStore.bellSongs.includes(song.id)) {
+            stopAuto();
+            PrizeStore.activeBellSong = song.id;
+            PrizeStore.save();
+            step = 0;
+            renderSongChips();
+            ring();
+          } else if (spend(song.cost)) {
+            stopAuto();
+            PrizeStore.bellSongs.push(song.id);
+            PrizeStore.activeBellSong = song.id;
+            PrizeStore.save();
+            step = 0;
+            if (sfx()) sfx().fanfare();
+            renderSongChips();
+            toast(`${IC.trophy} Unlocked ${song.label}!`);
+          } else {
+            toast(`Need ${song.cost - AppState.tickets} more ${IC.ticket}!`);
+          }
+        });
+      });
+    }
+
+    document.getElementById("ring-bell-btn").addEventListener("click", () => {
+      stopAuto();
+      ring();
+    });
+    canvas.addEventListener("pointerdown", () => {
+      stopAuto();
+      ring();
+    });
+
+    document.getElementById("auto-bell-btn").addEventListener("click", () => {
+      if (autoTimer) {
+        stopAuto();
+        return;
+      }
+      step = 0;
+      const autoBtn = document.getElementById("auto-bell-btn");
+      autoBtn.textContent = "\u23F9 Stop";
+
+      function playNext() {
+        const song = getActiveSong();
+        if (step >= song.notes.length) {
+          stopAuto();
+          return;
+        }
+        const waitMs = ring();
+        autoTimer = setTimeout(playNext, waitMs);
+      }
+      playNext();
+    });
+
+    function draw() {
+      ctx.clearRect(0, 0, 300, 225);
+      const bg = ctx.createLinearGradient(0, 0, 0, 225);
+      bg.addColorStop(0, "#0b142c"); bg.addColorStop(1, "#1e2948");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 300, 225);
+
+	  // Pendulum spring physics	
+      angVel += -angle * 0.08;
+      angVel *= 0.92;
+      angle += angVel;
+
+	  // Floating angel wings & sparkles 	
+      wings.forEach((w) => {
+        w.y += w.vy; w.alpha -= 0.012;
+        ctx.save(); ctx.globalAlpha = Math.max(0, w.alpha);
+        ctx.font = "24px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`${IC.sparkle}${IC.angel}${IC.sparkle}`, w.x, w.y);
+        ctx.restore();
+      });
+      wings = wings.filter((w) => w.alpha > 0);
+
+	  // Ribbon & Swinging Silver Bell 	
+      ctx.save();
+      ctx.translate(150, 26);
+      ctx.rotate(angle);
+      ctx.strokeStyle = "#e62e36"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 40); ctx.stroke();
+
+      const bellGrad = ctx.createLinearGradient(-42, 38, 42, 132);
+      bellGrad.addColorStop(0, "#f8fafc"); bellGrad.addColorStop(0.5, "#cbd5e1"); bellGrad.addColorStop(1, "#94a3b8");
+      ctx.fillStyle = bellGrad;
+      ctx.beginPath();
+      ctx.moveTo(-18, 42);
+      ctx.quadraticCurveTo(-46, 68, -50, 122);
+      ctx.lineTo(50, 122);
+      ctx.quadraticCurveTo(46, 68, 18, 42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+
+      // Clapper 		
+      ctx.fillStyle = "#f5c542";
+      ctx.beginPath(); ctx.arc(angle * 28, 128, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      const song = getActiveSong();
+      ctx.fillStyle = "#ffe58f"; ctx.font = "800 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`${song.label}  \u2022  Angels: ${step}`, 150, 210);
+      rafId = requestAnimationFrame(draw);
+    }
+
+    renderSongChips();
+    rafId = requestAnimationFrame(draw);
+    activeCleanup = () => {
+      stopAuto();
+      cancelAnimationFrame(rafId);
+    };
+  }
  
   /* ========================================================================== 
      TOY 3: CHARLIE BROWN'S TREE (Tap Tree Directly to Hang Ornaments & Transform!) 
