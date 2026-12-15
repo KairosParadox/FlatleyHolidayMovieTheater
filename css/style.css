@@ -1606,3 +1606,33 @@ body[data-theme="griswold"] .bottom-nav {
   text-transform: uppercase;
   margin-bottom: 4px;
 }
+
+/* ============================================================================
+   HORIZONTAL SCROLLABLE PHOTO BOOTH SKIN PICKER
+   ============================================================================ */
+.pb-theme-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 4px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.pb-theme-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 10px 14px;
+  scroll-snap-align: start;
+}
+
+.pb-theme-bar::-webkit-scrollbar {
+  height: 5px;
+}
+
+.pb-theme-bar::-webkit-scrollbar-thumb {
+  background: var(--border-gold);
+  border-radius: 999px;
+}
+
