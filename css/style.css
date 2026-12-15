@@ -2017,3 +2017,7 @@ body[data-theme="griswold"] .bottom-nav {
   line-height: 1.4;
   color: var(--text-main);
 }
+
+.tab-panel > .section-header:first-child {
+  margin-top: 2px;
+}
