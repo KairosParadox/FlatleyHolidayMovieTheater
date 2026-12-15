@@ -1,6 +1,6 @@
 /* ============================================================================
-   FLATLEY HOLIDAY MOVIE THEATER -- 5-PHOTO FILMSTRIP BOOTH (ASCII-SAFE)
-   100% Local Browser Processing - Live Camera + Native Upload Fallback
+   FLATLEY HOLIDAY MOVIE THEATER -- 5-PHOTO FILMSTRIP BOOTH (UX POLISHED)
+   Top-to-Bottom 3-Step Flow | Skins Next to Finished Reel | 100% ASCII-Safe
    ============================================================================ */
 
 (function () {
@@ -19,6 +19,7 @@
     download: "\u2B07\uFE0F",
     share: "\u{1F4E4}",
     sparkle: "\u2728",
+    palette: "\u{1F3A8}",
   };
 
   const THEMES = {
@@ -66,23 +67,25 @@
 
     root.className = "pb-container";
     root.innerHTML = `
-      <div class="pb-theme-bar">
-        <button class="pb-theme-btn active" data-theme="cinema">${PB_ICONS.cinema} 35mm Classic</button>
-        <button class="pb-theme-btn" data-theme="frosty">${PB_ICONS.frosty} Frosty Snow</button>
-        <button class="pb-theme-btn" data-theme="holiday">${PB_ICONS.tree} Holiday Gold</button>
+      <!-- Clear Top Instructions -->
+      <div class="pb-guide-box">
+        <div class="pb-step-label">${PB_ICONS.film} How the Photo Booth Works</div>
+        <div><strong>1.</strong> Tap <strong>Turn On Live Camera</strong> (or upload 5 photos from your phone).</div>
+        <div><strong>2.</strong> Tap <strong>Start 5-Photo Reel</strong> &mdash; it counts down 3-2-1 for each pose.</div>
+        <div><strong>3.</strong> Pick your <strong>Photo Reel Skin</strong> below your finished strip, then Save or Share!</div>
       </div>
 
+      <!-- Step 1 & 2: Camera Viewport -->
       <div class="pb-stage">
         <video id="pb-video" class="mirrored hidden" autoplay playsinline muted></video>
         <div id="pb-camera-off" class="pb-camera-off">
           <div style="font-size:2.4rem;margin-bottom:6px;">${PB_ICONS.camera}${PB_ICONS.film}</div>
-          <strong>Ready for your 5-Shot Holiday Roll?</strong>
-          <p style="margin-top:4px;font-size:0.8rem;">
-            Tap <em>Start Live Camera</em> for an automatic 5-photo countdown,
-            or use <em>Snap / Upload Photos</em> directly from your phone.
+          <strong>Camera Preview Off</strong>
+          <p style="margin-top:4px;font-size:0.86rem;">
+            Tap <strong>Turn On Live Camera</strong> below to preview your pose before starting the 5-shot countdown.
           </p>
-          <p style="margin-top:6px;font-size:0.74rem;color:var(--gold-soft);">
-            Tip: If prompted to pick a lens, choose the first Front Camera and tap Allow (no need to check "Remember").
+          <p style="margin-top:6px;font-size:0.78rem;color:var(--gold-soft);">
+            Tip: If your browser asks which lens, pick the first Front Camera and tap Allow.
           </p>
         </div>
         <div id="pb-countdown" class="pb-countdown hidden">
@@ -92,6 +95,7 @@
         <div id="pb-flash" class="pb-flash"></div>
       </div>
 
+      <!-- 5-Shot Progress Strip -->
       <div id="pb-slots" class="pb-slots">
         <div class="pb-slot">1</div>
         <div class="pb-slot">2</div>
@@ -100,26 +104,49 @@
         <div class="pb-slot">5</div>
       </div>
 
+      <!-- Primary Controls -->
       <div class="pb-actions">
-        <button id="pb-start-cam-btn" class="btn-gold-lg full-span">${PB_ICONS.camBtn} Start Live Camera</button>
-        <button id="pb-shoot-btn" class="btn-gold-lg full-span hidden">${PB_ICONS.cinema} Take 5-Photo Roll (Auto)</button>
-        <button id="pb-flip-btn" class="btn-secondary hidden">${PB_ICONS.flip} Flip Camera</button>
-        <button id="pb-reset-btn" class="btn-secondary hidden">${PB_ICONS.trash} Retake Roll</button>
+        <button id="pb-start-cam-btn" class="btn-gold-lg full-span">
+          ${PB_ICONS.camBtn} Turn On Live Camera
+        </button>
+        <button id="pb-shoot-btn" class="btn-gold-lg full-span hidden">
+          ${PB_ICONS.cinema} Start 5-Photo Reel (Auto)
+        </button>
+        <button id="pb-flip-btn" class="btn-secondary hidden">
+          ${PB_ICONS.flip} Flip Camera
+        </button>
+        <button id="pb-reset-btn" class="btn-secondary hidden">
+          ${PB_ICONS.trash} Clear / Retake
+        </button>
         <label class="btn-accent full-span" style="text-align:center;cursor:pointer;">
-          ${PB_ICONS.phone} Snap / Upload from Phone (<span id="pb-upload-count">0</span>/5)
+          ${PB_ICONS.phone} Or Snap / Upload from Phone (<span id="pb-upload-count">0</span>/5)
           <input id="pb-file-input" type="file" accept="image/*" capture="user" multiple hidden />
         </label>
       </div>
 
+      <!-- Step 3: Finished Photo Reel + Skins Right Next to the Preview! -->
       <div id="pb-result-card" class="pb-result-card hidden">
-        <h3 style="color:var(--gold);">${PB_ICONS.film} Your Flatley Holiday Photo Roll!</h3>
+        <h3 style="color:var(--gold);">${PB_ICONS.film} Your Flatley Holiday Photo Reel!</h3>
+
+        <div style="width:100%;">
+          <div class="pb-step-label" style="text-align:center;margin-bottom:6px;">
+            ${PB_ICONS.palette} Tap to Switch Photo Reel Skin
+          </div>
+          <div class="pb-theme-bar">
+            <button class="pb-theme-btn active" data-theme="cinema">${PB_ICONS.cinema} 35mm Classic</button>
+            <button class="pb-theme-btn" data-theme="frosty">${PB_ICONS.frosty} Frosty Snow</button>
+            <button class="pb-theme-btn" data-theme="holiday">${PB_ICONS.tree} Holiday Gold</button>
+          </div>
+        </div>
+
         <img id="pb-strip-preview" alt="Flatley Holiday Movie Theater 5-Photo Filmstrip" />
+
         <div class="pb-actions" style="width:100%;">
           <button id="pb-download-btn" class="btn-gold-lg">${PB_ICONS.download} Download PNG</button>
           <button id="pb-share-btn" class="btn-accent">${PB_ICONS.share} Share to Family</button>
         </div>
-        <p style="font-size:0.74rem;color:var(--text-muted);">
-          100% private -- photos are generated directly on your device.
+        <p style="font-size:0.78rem;color:var(--text-muted);">
+          100% private &mdash; photos are created directly on your device.
         </p>
       </div>
     `;
@@ -141,7 +168,7 @@
         btn.classList.add("active");
         selectedTheme = btn.dataset.theme;
         if (window.FlatleyArcade) window.FlatleyArcade.sound.click();
-        if (capturedPhotos.length === MAX_PHOTOS) buildFilmstrip();
+        if (capturedPhotos.length === MAX_PHOTOS) buildFilmstrip(false);
       });
     });
 
@@ -162,13 +189,12 @@
 
   async function startCamera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("Live camera isn't available in this browser. Use 'Snap / Upload from Phone' below!");
+      alert("Live camera isn't available in this browser. Use 'Or Snap / Upload from Phone' below!");
       return;
     }
 
     stopCamera();
     try {
-      // Request exact front/back lens first so Flip Camera doesn't stay stuck
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { exact: facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
@@ -192,7 +218,7 @@
       document.getElementById("pb-flip-btn").classList.remove("hidden");
       document.getElementById("pb-reset-btn").classList.remove("hidden");
     } catch (err) {
-      alert("Camera permission was blocked or unavailable. You can still use 'Snap / Upload from Phone' below!");
+      alert("Camera permission was blocked or unavailable. You can still use 'Or Snap / Upload from Phone' below!");
     }
   }
 
@@ -254,10 +280,10 @@
 
     cdOverlay.classList.add("hidden");
     shootBtn.disabled = false;
-    shootBtn.textContent = `${PB_ICONS.cinema} Take New 5-Photo Roll`;
+    shootBtn.textContent = `${PB_ICONS.cinema} Start New 5-Photo Reel`;
     isCapturing = false;
 
-    buildFilmstrip();
+    buildFilmstrip(true);
   }
 
   function captureVideoFrame() {
@@ -311,7 +337,7 @@
     document.getElementById("pb-reset-btn").classList.remove("hidden");
 
     if (capturedPhotos.length === MAX_PHOTOS) {
-      buildFilmstrip();
+      buildFilmstrip(true);
     }
   }
 
@@ -340,7 +366,7 @@
     if (counter) counter.textContent = capturedPhotos.length;
   }
 
-  function buildFilmstrip() {
+  function buildFilmstrip(shouldScroll = true) {
     const t = THEMES[selectedTheme];
     const stripW = 720;
     const photoW = 540;
@@ -373,7 +399,7 @@
 
     ctx.fillStyle = t.subtext;
     ctx.font = "700 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-    ctx.fillText("CNATRA HQ  \u2022  N7 TRAINING DEPARTMENT", stripW / 2, 104);
+    ctx.fillText("CNATRA HQ  \u2022  N7 TRAINING DEPT", stripW / 2, 104);
 
     const xOffset = (stripW - photoW) / 2;
     capturedPhotos.slice(0, MAX_PHOTOS).forEach((img, idx) => {
@@ -425,13 +451,14 @@
 
     const resultCard = document.getElementById("pb-result-card");
     resultCard.classList.remove("hidden");
-    resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
-
-    if (window.FlatleyArcade) {
-      window.FlatleyArcade.sound.bell();
-      if (!rewardGiven) {
-        rewardGiven = true;
-        window.FlatleyArcade.addTickets(100);
+    if (shouldScroll) {
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (window.FlatleyArcade) {
+        window.FlatleyArcade.sound.bell();
+        if (!rewardGiven) {
+          rewardGiven = true;
+          window.FlatleyArcade.addTickets(100);
+        }
       }
     }
   }
