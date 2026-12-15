@@ -517,6 +517,7 @@ window.FlatleyArcade = {
     scoreEl.textContent = "Score: 0";
     controlsEl.innerHTML = "";
     overlay.classList.remove("hidden");
+	document.body.classList.add("in-game");  
 
     this.activeGameId = id;
     this.currentScore = 0;
@@ -562,6 +563,7 @@ window.FlatleyArcade = {
     this.activeGame = null;
     this.activeGameId = null;
     document.getElementById("game-overlay").classList.add("hidden");
+	document.body.classList.remove("in-game");  
   },
 };
 
