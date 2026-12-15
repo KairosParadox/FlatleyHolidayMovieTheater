@@ -8,6 +8,8 @@ const STORAGE_KEY = "flatley_holiday_theater_v1";
 
 // ASCII-safe Emoji Map (immune to ANSI / UTF-8 encoding issues)
 const ICONS = {
+  candle: "\u{1F56F}\uFE0F",
+  dove: "\u{1F54A}\uFE0F",
   frosty: "\u26C4",
   diehard: "\u{1F3E2}",
   rudolph: "\u{1F98C}",
@@ -156,15 +158,99 @@ const SoundFX = {
     this.tone(440, 0.2, "triangle", 0.1, 0.15);
     this.tone(880, 0.3, "sine", 0.12, 0.25);
   },
+  _songNodes: [],
+  _songEndTimer: null,
+  stopSong() {
+    this._songNodes.forEach((osc) => {
+      try { osc.stop(); } catch (_) {}
+    });
+    this._songNodes = [];
+    clearTimeout(this._songEndTimer);
+    this._songEndTimer = null;
+  },
+  silentNight() {
+    if (!AppState.soundEnabled) return;
+    this.unlock();
+    if (!this.ctx) return;
+
+    // If already playing, tapping again stops it cleanly
+    if (this._songNodes.length > 0) {
+      this.stopSong();
+      return false;
+    }
+
+    // Full Verse 1 of "Silent Night" (Key of C Major, 6/8 time)
+    // Format: [frequencyHz, eighthNoteBeats]
+    const beat = 0.25; // ~18 seconds total for the complete verse
+    const score = [
+      // "Silent night, holy night"
+      [392.0, 3], [440.0, 1], [392.0, 2], [329.63, 6],
+      [392.0, 3], [440.0, 1], [392.0, 2], [329.63, 6],
+      // "All is calm, all is bright"
+      [587.33, 4], [587.33, 2], [493.88, 6],
+      [523.25, 4], [523.25, 2], [392.0, 6],
+      // "Round yon Virgin, Mother and Child"
+      [440.0, 4], [440.0, 2], [523.25, 3], [493.88, 1], [440.0, 2],
+      [392.0, 3], [440.0, 1], [392.0, 2], [329.63, 6],
+      // "Holy Infant, so tender and mild"
+      [440.0, 4], [440.0, 2], [523.25, 3], [493.88, 1], [440.0, 2],
+      [392.0, 3], [440.0, 1], [392.0, 2], [329.63, 6],
+      // "Sleep in heavenly peace"
+      [587.33, 4], [587.33, 2], [698.46, 3], [587.33, 1], [493.88, 2],
+      [523.25, 6], [659.25, 6],
+      // "Sleep in heavenly peace."
+      [523.25, 3], [392.0, 1], [329.63, 2],
+      [392.0, 3], [349.23, 1], [293.66, 2], [261.63, 6],
+    ];
+
+    let offset = 0;
+    const startBase = this.ctx.currentTime + 0.04;
+
+    score.forEach(([freq, beats]) => {
+      const dur = beats * beat;
+      const t0 = startBase + offset;
+
+      // Soft warm bell tone (fundamental + gentle octave shimmer)
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.linearRampToValueAtTime(0.14, t0 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur * 0.96);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur);
+      this._songNodes.push(osc);
+
+      offset += dur;
+    });
+
+    this._songEndTimer = setTimeout(() => {
+      this._songNodes = [];
+    }, offset * 1000 + 200);
+    return true;
+  },	
 };
 
 // 3. ALL 10 MOVIES & NAMED THEATERS
 const MOVIES = [
   {
-    id: "frosty",
-    title: "Frosty the Snowman",
+    id: "joyeuxnoel",
+    title: "Joyeux No\u00EBl",
     theater: "N7 Leadership Office (2nd Floor)",
     featured: true,
+    icon: ICONS.candle,
+    gradient: "linear-gradient(145deg, #2b3545, #141923)",
+    quote: "\"On Christmas Eve 1914, soldiers across No Man's Land laid down their arms and sang Silent Night together.\"",
+  },
+  {
+    id: "frosty",
+    title: "Frosty the Snowman",
+    theater: "Flatley Holiday Feature",
     icon: ICONS.frosty,
     gradient: "linear-gradient(145deg, #1b4b72, #0d2238)",
     quote: "\"Happy Birthday! There must have been some magic in that old silk hat they found.\"",
@@ -256,6 +342,7 @@ const MOVIES = [
 
 // Verified official YouTube trailer / preview IDs for in-app iframe playback
 const TRAILER_IDS = {
+  joyeuxnoel: "KRrr-CDXijs",    // Joyeux Noel (2005) Official Trailer
   frosty: "qWBpN9Kb5O4",        // Frosty the Snowman (1969) Official Preview - Universal Pictures
   diehard: "2TQ-pOvI6Xo",       // Die Hard (1988) Official Trailer
   rudolph: "lZfM8-w2p3w",       // Rudolph the Red-Nosed Reindeer (1964) Official Trailer
@@ -491,43 +578,45 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => toast.classList.add("hidden"), 2600);
 }
 
-function renderDirectory() { 
-  const container = document.getElementById("theater-directory"); 
-  const named = MOVIES.filter((m) => m.namedTheater); 
-  container.innerHTML = named 
-    .map( 
-      (m) => ` 
-      <div class="theater-row" data-movie-id="${m.id}"> 
-        <div> 
-          <div class="theater-name">${m.theater}</div> 
-          <div class="theater-movie">${m.icon} ${m.title}</div> 
-        </div> 
-        ${ 
-          m.gameId 
-            ? `<button type="button" class="now-pill play-pill-btn" data-launch-game="${m.gameId}"> 
-                 ${ICONS.joystick} PLAY 
-               </button>` 
-            : `<span class="now-pill">NOW SHOWING</span>` 
-        } 
-      </div> 
-    ` 
-    ) 
-    .join(""); 
- 
-  // Clicking the row opens the poster & +50 ticket bonus modal 
-  container.querySelectorAll(".theater-row").forEach((el) => { 
-    el.addEventListener("click", () => openPosterModal(el.dataset.movieId)); 
-  }); 
- 
-  // Clicking the PLAY button launches the arcade game directly 
-  container.querySelectorAll("button[data-launch-game]").forEach((btn) => { 
-    btn.addEventListener("click", (e) => { 
-      e.stopPropagation(); 
-      SoundFX.click(); 
-      window.FlatleyArcade.launch(btn.dataset.launchGame); 
-    }); 
-  }); 
-} 
+function updatePassportProgress() {
+  const total = MOVIES.length;
+  const done = AppState.claimedPosters.length;
+  const textEl = document.getElementById("passport-progress-text");
+  const fillEl = document.getElementById("passport-bar-fill");
+  if (textEl) {
+    textEl.textContent = done >= total
+      ? `${ICONS.trophy} All ${total} Checked In!`
+      : `${done} / ${total} Checked In`;
+  }
+  if (fillEl) {
+    fillEl.style.width = `${Math.min(100, Math.round((done / total) * 100))}%`;
+  }
+}
+
+function renderDirectory() {
+  const container = document.getElementById("theater-directory");
+  const named = MOVIES.filter((m) => m.namedTheater);
+  container.innerHTML = named
+    .map((m) => {
+      const done = AppState.claimedPosters.includes(m.id);
+      return `
+        <div class="theater-row" data-movie-id="${m.id}">
+          <div>
+            <div class="theater-name">${m.theater}</div>
+            <div class="theater-movie">${m.icon} ${m.title}</div>
+          </div>
+          <span class="now-pill checkin-pill ${done ? "done" : ""}">
+            ${done ? `${ICONS.check} Checked In` : "Tap to Open \u203A"}
+          </span>
+        </div>
+      `;
+    })
+    .join("");
+
+  container.querySelectorAll(".theater-row").forEach((el) => {
+    el.addEventListener("click", () => openPosterModal(el.dataset.movieId));
+  });
+}
 
 function renderPosters() {
   const container = document.getElementById("poster-gallery");
@@ -550,12 +639,12 @@ function renderPosters() {
       `;
 
     return `
-      <div class="poster-card ${photoUrl ? "has-photo" : ""}" data-movie-id="${m.id}">
+      <div class="poster-card ${photoUrl ? "has-photo" : ""} ${claimed ? "checked-in" : ""}" data-movie-id="${m.id}">
         ${artMarkup}
         <div class="poster-footer">
-          <span>${m.gameId ? `${ICONS.joystick} Game` : m.namedTheater ? "Named" : m.featured ? "2nd Floor" : "Feature"}</span>
+          <span>${claimed ? `${ICONS.check} Checked In` : "Tap to Open"}</span>
           <span class="${claimed ? "poster-badge-claimed" : ""}">
-            ${claimed ? `${ICONS.check} Claimed` : `+50 ${ICONS.ticket}`}
+            ${claimed ? "+50" : `+50 ${ICONS.ticket}`}
           </span>
         </div>
       </div>
@@ -565,6 +654,8 @@ function renderPosters() {
   container.querySelectorAll(".poster-card").forEach((el) => {
     el.addEventListener("click", () => openPosterModal(el.dataset.movieId));
   });
+
+  updatePassportProgress();
 }
 
 function openPosterModal(movieId) {
@@ -593,8 +684,8 @@ function openPosterModal(movieId) {
   const claimBtn = document.getElementById("claim-poster-bonus");
   const alreadyClaimed = AppState.claimedPosters.includes(movie.id);
   claimBtn.textContent = alreadyClaimed
-    ? `${ICONS.check} +50 Tickets Already Claimed`
-    : `${ICONS.ticket} Claim +50 Poster Bonus`;
+    ? `${ICONS.check} Hallway Poster Checked In (+50)`
+    : `${ICONS.ticket} Check In at This Door (+50 ${ICONS.ticket})`;
   claimBtn.disabled = alreadyClaimed;
   claimBtn.style.opacity = alreadyClaimed ? "0.6" : "1";
 
@@ -604,25 +695,33 @@ function openPosterModal(movieId) {
       AppState.addTickets(50);
       SoundFX.ticket();
       renderPosters();
-      showToast(`${ICONS.ticket} +50 Tickets from ${movie.title}!`);
-      modal.classList.add("hidden");
+      renderDirectory();
+      claimBtn.textContent = `${ICONS.check} Hallway Poster Checked In!`;
+      claimBtn.disabled = true;
+      claimBtn.style.opacity = "0.6";
+      if (AppState.claimedPosters.length === MOVIES.length) {
+        SoundFX.fanfare();
+        showToast(`${ICONS.trophy} Hallway Passport Complete! All ${MOVIES.length} doors visited!`);
+      } else {
+        showToast(`${ICONS.ticket} Checked in at ${movie.title}! +50 ${ICONS.ticket}`);
+      }
     }
   };
 
   let playShortcut = document.getElementById("modal-play-game-btn");
-  if (!playShortcut) {
-    playShortcut = document.createElement("button");
-    playShortcut.id = "modal-play-game-btn";
-    playShortcut.className = "btn-accent";
-    playShortcut.style.marginTop = "8px";
-    playShortcut.style.width = "100%";
-    playShortcut.style.padding = "12px";
-    claimBtn.parentNode.appendChild(playShortcut);
-  }
+    if (!playShortcut) {
+      playShortcut = document.createElement("button");
+      playShortcut.id = "modal-play-game-btn";
+      playShortcut.className = "btn-accent";
+      playShortcut.style.marginTop = "8px";
+      playShortcut.style.width = "100%";
+      playShortcut.style.padding = "12px";
+      claimBtn.parentNode.appendChild(playShortcut);
+    }
 
   if (movie.gameId) {
     playShortcut.classList.remove("hidden");
-    playShortcut.textContent = `${ICONS.joystick} Play ${movie.title} Arcade Cabinet`;
+    playShortcut.textContent = `${ICONS.joystick} Play ${movie.title} Game`;
     playShortcut.onclick = () => {
       modal.classList.add("hidden");
       switchTab("arcade");
@@ -667,7 +766,7 @@ function renderArcade() {
         </div>
         <h4>${g.title}</h4>
         <p>${g.desc}</p>
-        <button class="btn-gold-lg" data-game-id="${g.id}">${ICONS.play} Play Cabinet</button>
+        <button class="btn-gold-lg" data-game-id="${g.id}">${ICONS.play} Play Game</button>
       </div>
     `;
   }).join("");
@@ -856,6 +955,47 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.getElementById("griswold-switch-btn").addEventListener("click", triggerGriswoldLights);
 
+  // Easter Egg #1: 1914 Silent Night Truce Chime
+  let truceClaimed = localStorage.getItem("flatley_truce_1914") === "1";
+  const truceBtn = document.getElementById("truce-chime-btn");
+  if (truceBtn) {
+    truceBtn.addEventListener("click", () => {
+      SoundFX.silentNight();
+      spawnSnowBurst();
+      if (!truceClaimed) {
+        truceClaimed = true;
+        localStorage.setItem("flatley_truce_1914", "1");
+        AppState.addTickets(75);
+        showToast(`${ICONS.candle} Christmas Truce 1914! +75 Bonus ${ICONS.ticket}`);
+      } else {
+        showToast(`${ICONS.candle} Joyeux No\u00EBl \u2014 Silent Night, Holy Night.`);
+      }
+    });
+  }
+
+  // Easter Egg #2: Secret 3-Tap on the Top-Left Theater Title
+  let titleTaps = 0;
+  let secretClaimed = localStorage.getItem("flatley_secret_1914") === "1";
+  const brandTitle = document.querySelector(".brand-title");
+  if (brandTitle) {
+    brandTitle.style.cursor = "pointer";
+    brandTitle.addEventListener("click", () => {
+      titleTaps++;
+      if (titleTaps >= 3) {
+        titleTaps = 0;
+        SoundFX.fanfare();
+        if (!secretClaimed) {
+          secretClaimed = true;
+          localStorage.setItem("flatley_secret_1914", "1");
+          AppState.addTickets(100);
+          showToast(`${ICONS.dove} Secret 1914 Peace Easter Egg! +100 ${ICONS.ticket}`);
+        } else {
+          showToast(`${ICONS.dove} Peace on Earth \u2014 Joyeux No\u00EBl!`);
+        }
+      }
+    });
+  }
+	
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
