@@ -1950,3 +1950,70 @@ body[data-theme="griswold"] .bottom-nav {
 .nav-btn {
   white-space: nowrap;
 }
+
+/* ============================================================================
+   N7 2026 THEME & COMPANION APP GUIDE CARD (TOP OF LOBBY)
+   ============================================================================ */
+.theme-intro-card {
+  background: linear-gradient(155deg, #2a1017, #190c10);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 20px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 22px rgba(245, 197, 66, 0.14);
+}
+
+.theme-intro-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.theme-intro-card h2 {
+  font-size: 1.28rem;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  color: var(--text-main);
+}
+
+.theme-intro-lead {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.theme-guide-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .theme-guide-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.theme-guide-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.theme-guide-item strong {
+  font-size: 0.9rem;
+  color: var(--gold-soft);
+}
+
+.theme-guide-item span {
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-main);
+}
