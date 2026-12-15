@@ -1743,3 +1743,206 @@ body[data-theme="griswold"] .bottom-nav {
   margin: 0 0 14px;
 }
 
+/* ============================================================================
+   RESPONSIVE SPACING & BREATHING ROOM (MOBILE + DESKTOP)
+   ============================================================================ */
+
+/* 1. Welcome Landing Marquee */
+.welcome-overlay {
+  padding: calc(32px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+}
+
+.marquee-box {
+  max-width: 480px;
+  padding: 26px 22px 24px;
+}
+
+.dept-badge {
+  margin-bottom: 10px;
+}
+
+.marquee-box h1 {
+  margin-bottom: 14px;
+  line-height: 1.25;
+}
+
+.welcome-choose-label {
+  margin: 14px 0 8px;
+}
+
+.welcome-nav-grid {
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.welcome-tile-btn {
+  min-height: 76px;
+  padding: 14px 12px;
+  gap: 6px;
+}
+
+.welcome-subtitle {
+  margin-bottom: 16px;
+  line-height: 1.55;
+}
+
+.welcome-feature-tag {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+/* 2. Main App Shell & Header */
+.app-shell {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.top-bar {
+  padding: 14px 18px;
+  gap: 12px;
+}
+
+.main-content {
+  padding: 20px 18px 28px;
+}
+
+/* 3. Section Rhythm & Cards */
+.section-header {
+  margin: 28px 0 14px;
+  gap: 4px;
+}
+
+.spotlight-card {
+  padding: 20px 18px;
+}
+
+.spotlight-card h2 {
+  margin: 6px 0 8px;
+}
+
+.spotlight-card p {
+  margin-bottom: 16px;
+}
+
+.spotlight-actions {
+  gap: 10px;
+}
+
+.passport-card {
+  margin-top: 20px;
+  padding: 16px 18px;
+}
+
+.passport-hint {
+  margin: 8px 0 12px;
+}
+
+/* 4. Grids (Directory, Posters, Arcade, Themes, Prizes) */
+.directory-grid {
+  gap: 12px;
+}
+
+.theater-row {
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.poster-grid {
+  gap: 14px;
+}
+
+.arcade-grid {
+  gap: 16px;
+}
+
+.cabinet-card {
+  padding: 18px;
+  gap: 10px;
+}
+
+.concession-body {
+  padding: 18px;
+}
+
+.theme-shop-grid,
+.prize-grid {
+  gap: 14px;
+}
+
+.theme-card,
+.prize-card {
+  padding: 16px 14px;
+  gap: 8px;
+}
+
+/* 5. Photo Booth & Modals */
+.pb-container {
+  gap: 18px;
+}
+
+.pb-guide-box {
+  padding: 14px 16px;
+}
+
+.pb-actions {
+  gap: 10px;
+}
+
+.pb-result-card {
+  padding: 20px 16px;
+  gap: 16px;
+}
+
+.modal {
+  padding: 22px;
+}
+
+.modal-card {
+  padding: 24px 20px;
+}
+
+.modal-card blockquote {
+  margin: 14px 0 20px;
+}
+
+/* 6. Desktop & Tablet Spacious Upgrade (>= 640px) */
+@media (min-width: 640px) {
+  .marquee-box {
+    max-width: 540px;
+    padding: 34px 32px 28px;
+  }
+
+  .app-shell,
+  .bottom-nav {
+    max-width: 880px;
+  }
+
+  .top-bar {
+    padding: 16px 26px;
+  }
+
+  .main-content {
+    padding: 28px 26px 36px;
+  }
+
+  .section-header {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 34px 0 16px;
+  }
+
+  .spotlight-card,
+  .passport-card {
+    padding: 24px 24px;
+  }
+
+  .poster-grid {
+    gap: 18px;
+  }
+
+  .theme-shop-grid,
+  .prize-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
