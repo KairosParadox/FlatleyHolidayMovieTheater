@@ -25,36 +25,27 @@
       <h1>Welcome to<br /><span>Flatley Holiday Movie Theater</span></h1>
 
       <p class="welcome-choose-label">Choose a Room:</p>
-      <div class="welcome-nav-grid">	  
+      <div class="welcome-nav-grid">
         <button id="enter-theater-btn" class="btn-gold-lg welcome-tile-btn" data-enter-tab="lobby">
-          <span class="tile-icon">&#127963;&#65039;</span>
+          <span class="tile-icon">🏛️</span>
           <span>Theater Lobby</span>
         </button>
         <button class="btn-accent welcome-tile-btn" data-enter-tab="arcade">
-          <span class="tile-icon">&#128377;&#65039;</span>
+          <span class="tile-icon">🕹️</span>
           <span>Holiday Arcade</span>
         </button>
         <button class="btn-accent welcome-tile-btn" data-enter-tab="photobooth">
-          <span class="tile-icon">&#128248;</span>
+          <span class="tile-icon">📸</span>
           <span>Photo Booth</span>
         </button>
         <button class="btn-secondary welcome-tile-btn" data-enter-tab="concessions">
-          <span class="tile-icon">&#127871;</span>
+          <span class="tile-icon">🍿</span>
           <span>Prizes &amp; Themes</span>
         </button>
       </div>
 
-      <p class="welcome-subtitle">
-        Going to the Movies &mdash; Christmas Style! Gather your coworkers, friends, and family
-        for holiday classics, arcade fun, photo strips, and festive treats.
-      </p>
-
-      <div class="welcome-feature-tag">
-        &#128367;&#65039; Main Attraction: <strong>Joyeux No&euml;l</strong> (N7 Leadership &bull; 2nd Floor)
-      </div>
-
-      <button id="offline-download-btn" type="button" class="btn-ghost-sm" style="width:100%;margin-top:4px;padding:10px;">
-        &#11015;&#65039; Download for Offline Play (Hallways)
+      <button id="offline-download-btn" type="button" class="btn-ghost-sm" style="width:100%;margin-top:6px;padding:10px;">
+        ⬇️ Download for Offline Play (Hallways)
       </button>
     </div>
   </section>
@@ -80,6 +71,34 @@
 
       <!-- TAB 1: LOBBY & SHOWTIMES -->
       <section id="tab-lobby" class="tab-panel active">
+
+        <!-- N7 2026 Holiday Theme & Companion App Guide -->
+        <div class="theme-intro-card">
+          <div class="theme-intro-badge">🎬 N7 2026 HOLIDAY THEME</div>
+          <h2>Going to the Movies &mdash; Christmas Style!</h2>
+          <p class="theme-intro-lead">
+            Welcome coworkers, friends, and family! This interactive companion app is designed to bring extra holiday cheer as you stroll our decorated N7 hallways.
+          </p>
+          <div class="theme-guide-grid">
+            <div class="theme-guide-item">
+              <strong>🏛️ Lobby &amp; Easter Eggs</strong>
+              <span>Check off our 11 hallway movie doors, watch trailers, and hunt for hidden holiday surprises.</span>
+            </div>
+            <div class="theme-guide-item">
+              <strong>🕹️ Video Game Arcade</strong>
+              <span>Play 6 movie-themed interactive video game activities to earn Golden Tickets.</span>
+            </div>
+            <div class="theme-guide-item">
+              <strong>📸 5-Photo Booth</strong>
+              <span>Snap a 5-shot 35mm cinema filmstrip with holiday skins to download or share with family.</span>
+            </div>
+            <div class="theme-guide-item">
+              <strong>🍿 Prizes &amp; Themes</strong>
+              <span>Grab real snacks at our Concession Stand, then spend tickets on interactive toys &amp; customizations.</span>
+            </div>
+          </div>
+        </div>		  
+		  
         <!-- Main Attraction Spotlight -->
         <div class="spotlight-card">
           <div class="spotlight-badge">&#11088; MAIN ATTRACTION &bull; N7 LEADERSHIP OFFICE (2ND FLOOR)</div>
@@ -113,7 +132,7 @@
         <!-- Named Theaters Directory -->
         <div class="section-header">
           <h3>🎞️ Now Showing — Theater Directory</h3>
-          <span class="section-hint">CNATRA N7 Showtimes</span>
+          <span class="section-hint">CNATRA N7 Feature Presentations</span>
         </div>
         <div id="theater-directory" class="directory-grid"></div>
 
