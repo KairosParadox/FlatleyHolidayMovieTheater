@@ -493,7 +493,13 @@ const ARCADE_GAMES = [
     movie: "Elf",
     title: `${ICONS.elf} Elf Sleigh Run`,
     desc: "Fly Santa's sleigh over Central Park, drop gifts on chimneys & Buddy, and ignite the Clausometer jet!",
-  },	
+  },
+  {
+    id: "trivia",
+    movie: `All 11 Flatley Movies ${ICONS.bullet} 244 Questions`,
+    title: `${ICONS.trophy} Holiday Movie Trivia Blitz`,
+    desc: "Fast-paced 10-question quiz across all 11 movies! Read free for 3s, then beat the clock for speed bonuses.",
+  },
 ];
 
 // 5. CONCESSION PRIZE COUNTER ITEMS
@@ -770,9 +776,229 @@ function openPosterModal(movieId) {
   modal.classList.remove("hidden");
 }
 
+let _isSpinningRandom = false;
+let _lastRandomGameId = null;
+let _wheelAngle = 0;
+let _wheelRafId = null;
+
+const WHEEL_SLICE_COLORS = [
+  "#b81d24", // Crimson
+  "#195e3a", // Pine Green
+  "#1d4ed8", // Polar Navy
+  "#b7791f", // Brass Gold
+  "#7c2d12", // Gingerbread
+  "#6b21a8", // Holiday Plum
+  "#0e7490", // Frosty Teal
+];
+
+const WHEEL_GAME_ICONS = {
+  skeeball: ICONS.train,
+  claw: ICONS.rudolph,
+  homealone: ICONS.house,
+  diehard: ICONS.diehard,
+  mora: ICONS.shield,
+  elfsleigh: ICONS.elf,
+  trivia: ICONS.trophy,
+};
+
+function drawArcadeWheel(angle, flapperKick = 0) {
+  const canvas = document.getElementById("arcade-wheel-canvas");
+  if (!canvas || !ARCADE_GAMES.length) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const cx = W / 2;
+  const cy = H / 2 + 4;
+  const R = W / 2 - 14;
+  const n = ARCADE_GAMES.length;
+  const slice = (Math.PI * 2) / n;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Outer brass bezel
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#f5c542";
+  ctx.fill();
+
+  // Draw pie slices + game icons
+  for (let i = 0; i < n; i++) {
+    const startA = angle + i * slice;
+    const endA = startA + slice;
+    const midA = startA + slice / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, startA, endA);
+    ctx.closePath();
+    ctx.fillStyle = WHEEL_SLICE_COLORS[i % WHEEL_SLICE_COLORS.length];
+    ctx.fill();
+    ctx.strokeStyle = "#ffe58f";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Game icon on slice
+    const icon = WHEEL_GAME_ICONS[ARCADE_GAMES[i].id] || ICONS.joystick;
+    const ix = cx + Math.cos(midA) * (R * 0.64);
+    const iy = cy + Math.sin(midA) * (R * 0.64);
+    ctx.save();
+    ctx.translate(ix, iy);
+    ctx.rotate(midA + Math.PI / 2);
+    ctx.font = "20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(icon, 0, 0);
+    ctx.restore();
+
+    // Brass arcade peg on rim boundary
+    const px = cx + Math.cos(startA) * (R - 2);
+    const py = cy + Math.sin(startA) * (R - 2);
+    ctx.beginPath();
+    ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+  }
+
+  // Center gold hub button
+  ctx.beginPath();
+  ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+  ctx.fillStyle = "#1a0a0f";
+  ctx.fill();
+  ctx.strokeStyle = "#f5c542";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = "#ffe58f";
+  ctx.font = "900 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("GO", cx, cy + 1);
+
+  // Top arcade pointer flapper (ticks as pegs pass!)
+  ctx.save();
+  ctx.translate(cx, 6);
+  ctx.rotate(flapperKick);
+  ctx.beginPath();
+  ctx.moveTo(-9, 0);
+  ctx.lineTo(9, 0);
+  ctx.lineTo(0, 20);
+  ctx.closePath();
+  ctx.fillStyle = "#ff4d4f";
+  ctx.fill();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function spinRandomGame() {
+  if (_isSpinningRandom || !ARCADE_GAMES.length) return;
+  _isSpinningRandom = true;
+
+  const labelEl = document.getElementById("wheel-result-label");
+  const btnEl = document.getElementById("spin-random-btn");
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "\u{1F3A1} Spinning...";
+  }
+  if (labelEl) {
+    labelEl.classList.remove("winner");
+    labelEl.textContent = "Round and round it goes...";
+  }
+
+  // Pick a random game (avoid repeating the exact previous spin)
+  const pool = ARCADE_GAMES.length > 1
+    ? ARCADE_GAMES.filter((g) => g.id !== _lastRandomGameId)
+    : ARCADE_GAMES;
+  const winner = pool[Math.floor(Math.random() * pool.length)];
+  const winIdx = ARCADE_GAMES.findIndex((g) => g.id === winner.id);
+  _lastRandomGameId = winner.id;
+
+  const n = ARCADE_GAMES.length;
+  const slice = (Math.PI * 2) / n;
+  const TWO_PI = Math.PI * 2;
+
+  // Compute exact angle that places winning slice under the 12 o'clock pointer
+  const targetBase = -Math.PI / 2 - (winIdx + 0.5) * slice;
+  const delta = (((targetBase - _wheelAngle) % TWO_PI) + TWO_PI) % TWO_PI;
+
+  // Randomly spin forward (clockwise) or backward (counter-clockwise) like an arcade wheel!
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  const fullTurns = 4 + Math.floor(Math.random() * 2);
+  const totalSpin = dir === 1 ? delta + fullTurns * TWO_PI : (delta - TWO_PI) - fullTurns * TWO_PI;
+
+  const startAngle = _wheelAngle;
+  const startTime = performance.now();
+  const duration = 2400;
+  let lastPegIndex = Math.floor((startAngle + Math.PI / 2) / slice);
+  let flapperKick = 0;
+
+  function animate(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const ease = 1 - Math.pow(1 - t, 3.2);
+    _wheelAngle = startAngle + totalSpin * ease;
+
+    // Trigger peg click sound & flapper kick on every slice boundary crossing
+    const pegIndex = Math.floor((_wheelAngle + Math.PI / 2) / slice);
+    if (pegIndex !== lastPegIndex) {
+      lastPegIndex = pegIndex;
+      flapperKick = dir * -0.32;
+      SoundFX.tone(480 + t * 240, 0.035, "triangle", 0.08);
+    }
+    flapperKick *= 0.82;
+
+    drawArcadeWheel(_wheelAngle, flapperKick);
+
+    if (t < 1) {
+      _wheelRafId = requestAnimationFrame(animate);
+      return;
+    }
+
+    // Landed on winner!
+    _wheelAngle = ((_wheelAngle % TWO_PI) + TWO_PI) % TWO_PI;
+    drawArcadeWheel(_wheelAngle, 0);
+    SoundFX.bell();
+
+    if (labelEl) {
+      labelEl.classList.add("winner");
+      labelEl.textContent = `${ICONS.sparkle} ${winner.title}`;
+    }
+
+    setTimeout(() => {
+      _isSpinningRandom = false;
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = "\u{1F3A1} Spin Random Game";
+      }
+      window.FlatleyArcade.launch(winner.id);
+    }, 850);
+  }
+
+  _wheelRafId = requestAnimationFrame(animate);
+}
+
 function renderArcade() {
+  if (_wheelRafId) cancelAnimationFrame(_wheelRafId);
+  _isSpinningRandom = false;
+
   const container = document.getElementById("arcade-grid");
-  container.innerHTML = ARCADE_GAMES.map((g) => {
+
+  const spinnerCard = `
+    <div class="random-spin-card">
+      <div class="cabinet-header-row" style="width:100%;">
+        <span class="cabinet-movie-tag">\u{1F3A1} Mystery Picker</span>
+        <span class="best-score-badge">${ARCADE_GAMES.length} Games</span>
+      </div>
+      <div id="wheel-stage" class="wheel-stage" title="Tap to Spin">
+        <canvas id="arcade-wheel-canvas" width="160" height="160"></canvas>
+      </div>
+      <div id="wheel-result-label" class="wheel-result-label">Tap wheel or button!</div>
+      <button id="spin-random-btn" type="button" class="btn-gold-lg" style="margin-top:auto;">
+        \u{1F3A1} Spin Random Game
+      </button>
+    </div>
+  `;
+
+  const gameCards = ARCADE_GAMES.map((g) => {
     const best = AppState.highScores[g.id] || 0;
     return `
       <div class="cabinet-card">
@@ -786,6 +1012,14 @@ function renderArcade() {
       </div>
     `;
   }).join("");
+
+  container.innerHTML = spinnerCard + gameCards;
+  drawArcadeWheel(_wheelAngle, 0);
+
+  const spinBtn = document.getElementById("spin-random-btn");
+  const wheelStage = document.getElementById("wheel-stage");
+  if (spinBtn) spinBtn.addEventListener("click", spinRandomGame);
+  if (wheelStage) wheelStage.addEventListener("click", spinRandomGame);
 
   container.querySelectorAll("button[data-game-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
