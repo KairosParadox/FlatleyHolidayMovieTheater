@@ -395,9 +395,9 @@ const TRAILER_IDS = {
   homealone: "jEDaVHmw7r4",     // Home Alone (1990) Official Trailer
   elf: "gW9wRNqQ_P8",           // Elf (2003) Official Trailer
   wonderfullife: "iLR3gZrU2Xo", // It's a Wonderful Life (1946) Official Trailer
-  loveactually: "fOS-HMiVejo",    // Love Actually (2003) Official Trailer
+  loveactually: "PP3g0WzGdQY",    // Love Actually Official Anniversary Trailer (Universal Pictures)
+  legostarwars: "-bZxO5Dn9x0",    // LEGO Star Wars Holiday Special Official Trailer (Star Wars)
   scrooge: "tZylTiyaWV8",         // Scrooge: A Christmas Carol (2022) Official Trailer - Netflix
-  legostarwars: "43Q34C6t44k",    // LEGO Star Wars Holiday Special Official Trailer - Disney+
 };
 
 function openTrailerModal(movie) {
