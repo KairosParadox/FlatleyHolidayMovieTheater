@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   "./js/games/diehard.js",
   "./js/games/mora.js",
   "./js/games/elfsleigh.js",
+  "./js/games/trivia.js", 
 ];
 
 // Pre-cache core app files on first visit
