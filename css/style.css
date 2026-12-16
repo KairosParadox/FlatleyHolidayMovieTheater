@@ -2033,3 +2033,47 @@ body.in-game #app-shell {
 body.in-game .snowflake {
   animation-play-state: paused !important;
 }
+
+/* ============================================================================
+   ARCADE ROUND WHEEL SPINNER CARD (Fits cleanly in the 2-column game grid)
+   ============================================================================ */
+.random-spin-card {
+  background: linear-gradient(180deg, #33111c, #170d16);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  box-shadow: 0 0 18px rgba(245, 197, 66, 0.18);
+}
+
+.wheel-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0;
+  cursor: pointer;
+}
+
+#arcade-wheel-canvas {
+  width: 152px;
+  height: 152px;
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.wheel-result-label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--gold-soft);
+  min-height: 22px;
+}
+
+.wheel-result-label.winner {
+  color: #6ee7b7;
+}
