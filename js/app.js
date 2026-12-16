@@ -24,6 +24,9 @@ const ICONS = {
   hat: "\u{1F3A9}",
   jelly: "\u{1F353}",
   globe: "\u{1F52E}",
+  heart: "\u2764\uFE0F",
+  ghost: "\u{1F47B}",
+  rocket: "\u{1F680}",	
   trophy: "\u{1F3C6}",
   ticket: "\u{1F39F}\uFE0F",
   joystick: "\u{1F579}\uFE0F",
@@ -255,8 +258,9 @@ const MOVIES = [
   {
     id: "joyeuxnoel",
     title: "Joyeux No\u00EBl",
-    theater: "N7 Leadership Office (2nd Floor)",
+    theater: "CDR Angeles Theater (2nd Floor)",
     featured: true,
+    namedTheater: true,
     icon: ICONS.candle,
     gradient: "linear-gradient(145deg, #2b3545, #141923)",
     quote: "\"On Christmas Eve 1914, soldiers across No Man's Land laid down their arms and sang Silent Night together.\"",
@@ -352,6 +356,30 @@ const MOVIES = [
     gradient: "linear-gradient(145deg, #3c3a4d, #181721)",
     quote: "\"Every time a bell rings, an angel gets his wings.\"",
   },
+  {
+    id: "loveactually",
+    title: "Love Actually",
+    theater: "Flatley Holiday Feature",
+    icon: ICONS.heart,
+    gradient: "linear-gradient(145deg, #8f1422, #2b090e)",
+    quote: "\"If you look for it, I've got a sneaky feeling you'll find that love actually is all around.\"",
+  },
+  {
+    id: "scrooge",
+    title: "Scrooge: A Christmas Carol",
+    theater: "Flatley Holiday Feature",
+    icon: ICONS.ghost,
+    gradient: "linear-gradient(145deg, #1b365d, #0a1426)",
+    quote: "\"I will honor Christmas in my heart, and try to keep it all the year.\"",
+  },
+  {
+    id: "legostarwars",
+    title: "LEGO Star Wars Holiday Special",
+    theater: "Flatley Holiday Feature",
+    icon: ICONS.rocket,
+    gradient: "linear-gradient(145deg, #1a2442, #4d1919)",
+    quote: "\"Happy Life Day from a galaxy far, far away!\"",
+  },
 ];
 
 // Verified official YouTube trailer / preview IDs for in-app iframe playback
@@ -367,6 +395,9 @@ const TRAILER_IDS = {
   homealone: "jEDaVHmw7r4",     // Home Alone (1990) Official Trailer
   elf: "gW9wRNqQ_P8",           // Elf (2003) Official Trailer
   wonderfullife: "iLR3gZrU2Xo", // It's a Wonderful Life (1946) Official Trailer
+  loveactually: "fOS-HMiVejo",    // Love Actually (2003) Official Trailer
+  scrooge: "tZylTiyaWV8",         // Scrooge: A Christmas Carol (2022) Official Trailer - Netflix
+  legostarwars: "43Q34C6t44k",    // LEGO Star Wars Holiday Special Official Trailer - Disney+
 };
 
 function openTrailerModal(movie) {
